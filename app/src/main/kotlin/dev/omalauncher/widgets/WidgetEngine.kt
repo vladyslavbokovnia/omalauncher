@@ -1167,6 +1167,8 @@ class WidgetEngine(
             `omalauncher notify <title> [text]` puts a notification on the phone, to tell the user something they should
             know while away, such as a long task being done; `omalauncher share <file>...` opens Android's share sheet for files, to send them on
             with an app the user picks. `omalauncher version` prints the launcher's version and the commands it has.
+            `omalauncher usb list` lists connected USB devices; `omalauncher usb open <id>` asks the user for Android permission,
+            then gives Linux access to the device.
 
             ## Other devices
 
