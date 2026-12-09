@@ -115,7 +115,7 @@
 4 app/src/main/kotlin/dev/omalauncher/ui/settings/LinkComputer.kt
 1 app/src/main/kotlin/dev/omalauncher/ui/settings/LinuxScreen.kt
 2 app/src/main/kotlin/dev/omalauncher/ui/settings/PermissionsScreen.kt
-2 app/src/main/kotlin/dev/omalauncher/ui/settings/SettingsScreen.kt
+3 app/src/main/kotlin/dev/omalauncher/ui/settings/SettingsScreen.kt
 3 app/src/main/kotlin/dev/omalauncher/ui/settings/Setup.kt
 5 app/src/main/kotlin/dev/omalauncher/ui/settings/StyleScreen.kt
 2 app/src/main/kotlin/dev/omalauncher/ui/settings/ThemeCatalogScreen.kt

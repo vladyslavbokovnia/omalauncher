@@ -284,7 +284,6 @@ class PhoneBridge(
         return Answer.Ok(after.without("supported", "granted"))
     }
 
-    /** `usb list`, or `usb open <deviceId>`: see UsbBridge and docs/USB-OTG-BRIDGE.md. */
     private suspend fun usb(
         sub: String?,
         arg: String?,

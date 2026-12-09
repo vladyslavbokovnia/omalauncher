@@ -131,7 +131,6 @@ class Runtime(
 
     val phoneFolders = PhoneFolders(context)
 
-    /** USB-OTG devices for `omalauncher usb`; started in onLinuxReady. See docs/USB-OTG-BRIDGE.md. */
     val usbBridge by lazy { UsbBridge(context, scope) }
 
     /** `omalauncher` in the guest; `phone` is its old name. */
