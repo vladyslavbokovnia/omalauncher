@@ -70,6 +70,13 @@ jobs:
       - name: Build and lint
         run: ./gradlew :app:assembleFossDebug :app:lintFossDebug :app:lintPlayDebug
 
+      - name: Upload the debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-foss-debug
+          path: app/build/outputs/apk/foss/debug/app-foss-debug.apk
+          if-no-files-found: error
+
       # The log shows only which test failed; its report has the message and the stack trace.
       - name: Upload test reports
         if: failure()
