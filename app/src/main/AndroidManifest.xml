@@ -38,6 +38,11 @@
     <uses-feature
         android:name="android.hardware.telephony"
         android:required="false" />
+    <!-- USB-OTG devices for `omalauncher usb` (UsbBridge.kt, docs/USB-OTG-BRIDGE.md); most phones have USB host
+         mode, some don't, and USB_PERMISSION itself needs no manifest permission. -->
+    <uses-feature
+        android:name="android.hardware.usb.host"
+        android:required="false" />
 
     <queries>
         <intent>

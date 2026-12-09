@@ -45,6 +45,13 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   files from anywhere on the phone (Download
                                   too); copies them into dir (~/Downloads) and
                                   prints their paths
+       omalauncher usb list       connected USB devices: [{deviceId, vendorId,
+                                  productId, name, product, manufacturer}]
+       omalauncher usb open <id>  asks the user for permission if needed, then
+                                  answers {socket}: an abstract-namespace Unix
+                                  socket to connect to and receive the open
+                                  device's file descriptor from over SCM_RIGHTS
+                                  (as termux-usb does); see docs/USB-OTG-BRIDGE.md
        omalauncher devices        the connected devices (other phones, Omarchy
                                   computers), both ways: [{id, name, follows,
                                   theme, background, widgets}]; follows is "this
@@ -117,6 +124,7 @@ case $1 in
   ls) [ $# -le 2 ] || usage ;;
   calendar) [ $# -le 2 ] || usage ;;
   airpods) [ $# -le 3 ] || usage ;;
+  usb) [ $# -ge 2 ] && [ $# -le 3 ] || usage ;;
   notify) [ $# -ge 2 ] && [ $# -le 3 ] && [ -n "$2" ] || usage ;;
   share)
     [ $# -ge 2 ] || usage
