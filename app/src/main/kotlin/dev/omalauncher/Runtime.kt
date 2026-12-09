@@ -38,6 +38,7 @@ import dev.omalauncher.linux.Pacman
 import dev.omalauncher.linux.Proot
 import dev.omalauncher.linux.SessionBus
 import dev.omalauncher.linux.SystemUpdates
+import dev.omalauncher.linux.UsbBridge
 import dev.omalauncher.linux.LauncherFont
 import dev.omalauncher.linux.TerminalFont
 import dev.omalauncher.linux.bundledIcons
@@ -130,8 +131,11 @@ class Runtime(
 
     val phoneFolders = PhoneFolders(context)
 
+    /** USB-OTG devices for `omalauncher usb`; started in onLinuxReady. See docs/USB-OTG-BRIDGE.md. */
+    val usbBridge by lazy { UsbBridge(context, scope) }
+
     /** `omalauncher` in the guest; `phone` is its old name. */
-    private val phoneBridge by lazy { PhoneBridge(context, proot, location, calendar, { widgets.airpods }, phoneFolders, { computerLink }, { deviceSync }, scope) }
+    private val phoneBridge by lazy { PhoneBridge(context, proot, location, calendar, { widgets.airpods }, phoneFolders, { computerLink }, { deviceSync }, usbBridge, scope) }
 
     /** Computers linked through the Omarchy plugin, over SSH to the guest. */
     val computerLink: ComputerLink by lazy { ComputerLink(context, proot, widgets, themes, scope, { deviceSync.devices.isNotEmpty() }).also { it.onPauseChanged = { deviceSync.pauseChanged() } } }
@@ -430,6 +434,7 @@ class Runtime(
                 proot.procShim.start()
                 openBridge.start()
                 phoneBridge.start()
+                usbBridge.start()
                 dns.start()
             }
         } else {

@@ -62,6 +62,7 @@ class PhoneBridge(
     private val folders: PhoneFolders,
     private val link: () -> ComputerLink,
     private val deviceSync: () -> DeviceSync,
+    private val usb: UsbBridge,
     private val scope: CoroutineScope,
 ) {
     private val inbox = File(proot.runtimeDir, "phone")
@@ -117,6 +118,7 @@ class PhoneBridge(
                     "pick" -> pick(args.getOrNull(1)?.takeIf { it.isNotEmpty() } ?: Proot.GUEST_DOWNLOADS)
                     "link" -> link().handle(args.drop(1), deviceSync())
                     "devices" -> link().devices(args.drop(1), deviceSync())
+                    "usb" -> usb(args.getOrNull(1), args.getOrNull(2))
                     else -> Answer.Usage("unknown command '${args[0]}'")
                 }
             } catch (e: Exception) {
@@ -282,6 +284,20 @@ class PhoneBridge(
         return Answer.Ok(after.without("supported", "granted"))
     }
 
+    /** `usb list`, or `usb open <deviceId>`: see UsbBridge and docs/USB-OTG-BRIDGE.md. */
+    private suspend fun usb(
+        sub: String?,
+        arg: String?,
+    ): Answer =
+        when (sub) {
+            "list" -> Answer.Ok(usb.list())
+            "open" -> {
+                val id = arg?.toIntOrNull() ?: return Answer.Usage("usb open: a deviceId from `omalauncher usb list`")
+                usb.open(id)
+            }
+            else -> Answer.Usage("usb: list or open <deviceId>")
+        }
+
     internal sealed class Answer(
         val text: String,
     ) {
@@ -309,7 +325,7 @@ class PhoneBridge(
         const val COMMAND = "omalauncher"
         const val OLD_COMMAND = "phone"
         const val SCRIPT = "$COMMAND.sh"
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "version")
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "usb", "version")
         const val NO_NOTIFICATIONS = "the launcher may not post notifications; turn them on in its settings (permissions), or the \"agents and scripts\" ones in Android's"
         const val NOT_ALLOWED = "the launcher isn't allowed the %s; a widget that shows it asks, or Android's settings for the app"
         const val LOCATION_MS = 10_000L
