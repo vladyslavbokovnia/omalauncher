@@ -89,6 +89,16 @@
     <string name="settings_launcher_update_available">Omalauncher baru tersedia di Google Play</string>
     <string name="settings_launcher_update_failed">Google Play tidak dapat memperbarui Omalauncher</string>
     <string name="settings_launcher_update_github">Omalauncher %1$s → %2$s di GitHub</string>
+    <string name="settings_launcher_installed_version">versi terpasang: %1$s</string>
+    <string name="settings_launcher_original_latest">rilis terbaru proyek asli: %1$s</string>
+    <string name="settings_launcher_fork_latest">rilis fork terbaru: %1$s</string>
+    <string name="settings_launcher_not_published">belum diterbitkan</string>
+    <string name="settings_launcher_download_fork">unduh dan instal pembaruan fork</string>
+    <string name="settings_launcher_downloading_fork">mengunduh pembaruan fork · %1$d%%</string>
+    <string name="settings_launcher_install_permission">izinkan instalasi dari Omalauncher di setelan Android, lalu ketuk lagi</string>
+    <string name="settings_launcher_fork_no_apk">rilis fork terbaru tidak memiliki file APK</string>
+    <string name="settings_launcher_download_failed">tidak dapat mengunduh atau membuka pembaruan fork</string>
+    <string name="settings_launcher_check_failed">tidak dapat memeriksa rilis GitHub</string>
     <string name="settings_update_all">perbarui semua</string>
     <string name="settings_check">periksa</string>
     <string name="settings_update">perbarui</string>

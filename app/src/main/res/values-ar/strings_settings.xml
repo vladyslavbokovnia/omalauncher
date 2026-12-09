@@ -106,6 +106,16 @@
     <string name="settings_launcher_update_failed">تعذر على Google Play تحديث Omalauncher</string>
     <!-- The running version and the newer one on GitHub releases (GitHub builds). -->
     <string name="settings_launcher_update_github">⁨Omalauncher %1$s → %2$s⁩ على GitHub</string>
+    <string name="settings_launcher_installed_version">الإصدار المثبّت: %1$s</string>
+    <string name="settings_launcher_original_latest">أحدث إصدار رسمي: %1$s</string>
+    <string name="settings_launcher_fork_latest">أحدث إصدار من النسخة المتفرعة: %1$s</string>
+    <string name="settings_launcher_not_published">لم يُنشر</string>
+    <string name="settings_launcher_download_fork">نزّل وثبّت تحديث النسخة المتفرعة</string>
+    <string name="settings_launcher_downloading_fork">جارٍ تنزيل تحديث النسخة المتفرعة · %1$d%%</string>
+    <string name="settings_launcher_install_permission">اسمح بالتثبيت من Omalauncher في إعدادات Android، ثم انقر مرة أخرى</string>
+    <string name="settings_launcher_fork_no_apk">لا يحتوي أحدث إصدار من النسخة المتفرعة على ملف APK</string>
+    <string name="settings_launcher_download_failed">تعذّر تنزيل تحديث النسخة المتفرعة أو فتحه</string>
+    <string name="settings_launcher_check_failed">تعذّر التحقق من إصدارات GitHub</string>
     <string name="settings_update_all">تحديث الكل</string>
     <string name="settings_check">تحقق</string>
     <string name="settings_update">تحديث</string>

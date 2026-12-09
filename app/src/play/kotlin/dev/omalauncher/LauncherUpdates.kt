@@ -37,6 +37,9 @@ class LauncherUpdates(
     /** Play doesn't say the newer version's name. */
     val version: String? = null
 
+    val sectionVisible: Boolean get() = available || failed
+    val downloading: Boolean = false
+
     /** Play answers from its own cache. */
     @Suppress("UNUSED_PARAMETER")
     fun check(force: Boolean = false) {

@@ -91,6 +91,16 @@
     <string name="settings_launcher_update_available">há um Omalauncher novo no Google Play</string>
     <string name="settings_launcher_update_failed">o Google Play não conseguiu atualizar o Omalauncher</string>
     <string name="settings_launcher_update_github">Omalauncher %1$s → %2$s no GitHub</string>
+    <string name="settings_launcher_installed_version">versão instalada: %1$s</string>
+    <string name="settings_launcher_original_latest">versão original mais recente: %1$s</string>
+    <string name="settings_launcher_fork_latest">versão mais recente do fork: %1$s</string>
+    <string name="settings_launcher_not_published">não publicado</string>
+    <string name="settings_launcher_download_fork">baixar e instalar atualização do fork</string>
+    <string name="settings_launcher_downloading_fork">baixando atualização do fork · %1$d%%</string>
+    <string name="settings_launcher_install_permission">permita instalações do Omalauncher nas configurações do Android e toque novamente</string>
+    <string name="settings_launcher_fork_no_apk">a versão mais recente do fork não tem arquivo APK</string>
+    <string name="settings_launcher_download_failed">não foi possível baixar ou abrir a atualização do fork</string>
+    <string name="settings_launcher_check_failed">não foi possível verificar as versões do GitHub</string>
     <string name="settings_update_all">atualizar tudo</string>
     <string name="settings_check">verificar</string>
     <string name="settings_update">atualizar</string>

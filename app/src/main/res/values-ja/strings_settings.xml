@@ -89,6 +89,16 @@
     <string name="settings_launcher_update_available">Omalauncher の新しいバージョンが Google Play にあります</string>
     <string name="settings_launcher_update_failed">Google Play で Omalauncher を更新できませんでした</string>
     <string name="settings_launcher_update_github">Omalauncher %1$s → %2$s（GitHub）</string>
+    <string name="settings_launcher_installed_version">インストール済みバージョン: %1$s</string>
+    <string name="settings_launcher_original_latest">元プロジェクトの最新リリース: %1$s</string>
+    <string name="settings_launcher_fork_latest">フォーク版の最新リリース: %1$s</string>
+    <string name="settings_launcher_not_published">未公開</string>
+    <string name="settings_launcher_download_fork">フォーク版の更新をダウンロードしてインストール</string>
+    <string name="settings_launcher_downloading_fork">フォーク版の更新をダウンロード中 · %1$d%%</string>
+    <string name="settings_launcher_install_permission">Android の設定で Omalauncher からのインストールを許可して、もう一度タップしてください</string>
+    <string name="settings_launcher_fork_no_apk">フォーク版の最新リリースに APK ファイルがありません</string>
+    <string name="settings_launcher_download_failed">フォーク版の更新をダウンロードまたは開けませんでした</string>
+    <string name="settings_launcher_check_failed">GitHub のリリースを確認できませんでした</string>
     <string name="settings_update_all">すべて更新</string>
     <string name="settings_check">確認</string>
     <string name="settings_update">更新</string>

@@ -102,6 +102,16 @@
     <string name="settings_launcher_update_failed">Google Play에서 Omalauncher를 업데이트하지 못했습니다</string>
     <!-- The running version and the newer one on GitHub releases (GitHub builds). -->
     <string name="settings_launcher_update_github">Omalauncher %1$s → GitHub의 %2$s</string>
+    <string name="settings_launcher_installed_version">설치된 버전: %1$s</string>
+    <string name="settings_launcher_original_latest">원본 최신 릴리스: %1$s</string>
+    <string name="settings_launcher_fork_latest">포크 최신 릴리스: %1$s</string>
+    <string name="settings_launcher_not_published">게시되지 않음</string>
+    <string name="settings_launcher_download_fork">포크 업데이트 다운로드 및 설치</string>
+    <string name="settings_launcher_downloading_fork">포크 업데이트 다운로드 중 · %1$d%%</string>
+    <string name="settings_launcher_install_permission">Android 설정에서 Omalauncher의 앱 설치를 허용한 다음 다시 누르세요</string>
+    <string name="settings_launcher_fork_no_apk">최신 포크 릴리스에 APK 파일이 없습니다</string>
+    <string name="settings_launcher_download_failed">포크 업데이트를 다운로드하거나 열 수 없습니다</string>
+    <string name="settings_launcher_check_failed">GitHub 릴리스를 확인할 수 없습니다</string>
     <string name="settings_update_all">모두 업데이트</string>
     <string name="settings_check">확인</string>
     <string name="settings_update">업데이트</string>

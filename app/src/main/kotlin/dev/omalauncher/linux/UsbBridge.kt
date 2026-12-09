@@ -23,6 +23,7 @@ import dev.omalauncher.widgets.lang.Value
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
@@ -102,7 +103,7 @@ class UsbBridge(
      * to collect its fd from; the connection stays open in the background until the guest collects the fd (or
      * [HANDOFF_MS] passes without it doing so).
      */
-    suspend fun open(deviceId: Int): PhoneBridge.Answer {
+    internal suspend fun open(deviceId: Int): PhoneBridge.Answer {
         val device =
             manager.deviceList.values.firstOrNull { it.deviceId == deviceId }
                 ?: return PhoneBridge.Answer.Error("usb: no such device; `omalauncher usb list` again, it may have been unplugged")
@@ -142,8 +143,12 @@ class UsbBridge(
                 pfd.close()
                 return
             }
+        val timeout =
+            scope.launch(Dispatchers.IO) {
+                delay(HANDOFF_MS.toLong())
+                runCatching { server.close() }
+            }
         try {
-            server.soTimeout = HANDOFF_MS
             server.accept().use { client: LocalSocket ->
                 client.setFileDescriptorsForSend(arrayOf(pfd.fileDescriptor))
                 // The payload itself doesn't matter; sending it is what carries the fd over SCM_RIGHTS.
@@ -153,6 +158,7 @@ class UsbBridge(
         } catch (e: IOException) {
             Log.w(TAG, "usb: the guest never collected the fd for $name", e)
         } finally {
+            timeout.cancel()
             runCatching { server.close() }
             pfd.close()
         }
