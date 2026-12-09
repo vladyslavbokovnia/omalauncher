@@ -111,8 +111,8 @@
     <string name="settings_launcher_downloading_fork">downloading fork update · %1$d%%</string>
     <string name="settings_launcher_install_permission">allow installs from Omalauncher in Android settings, then tap again</string>
     <string name="settings_launcher_fork_no_apk">the latest fork release has no APK asset</string>
-    <string name="settings_launcher_download_failed">couldn't download or open the fork update</string>
-    <string name="settings_launcher_check_failed">couldn't check GitHub releases</string>
+    <string name="settings_launcher_download_failed">unable to download or open the fork update</string>
+    <string name="settings_launcher_check_failed">unable to check GitHub releases</string>
     <string name="settings_update_all">update all</string>
     <string name="settings_check">check</string>
     <string name="settings_update">update</string>
