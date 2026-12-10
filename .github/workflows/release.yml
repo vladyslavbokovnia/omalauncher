@@ -25,23 +25,17 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      # Reuse the same signing identity as CI, so tagged APKs can update CI-installed builds.
-      - name: Restore APK signing key
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: omalauncher-debug-signing-v1
-
-      - name: Create APK signing key if needed
+      # Use the same committed signing identity for every build. The key is public by design.
+      - name: Configure permanent APK signing key
         run: |
-          mkdir -p "$HOME/.android"
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
-            keytool -genkeypair -v \
-              -keystore "$HOME/.android/debug.keystore" \
-              -storepass android -alias androiddebugkey -keypass android \
-              -dname "CN=Android Debug,O=Android,C=US" \
-              -keyalg RSA -keysize 2048 -validity 10000
-          fi
+          mkdir -p build-keys
+          base64 --decode build-keys/omalauncher-release.p12.b64 > build-keys/omalauncher-release.p12
+          cat > keystore.properties <<'EOF'
+          storeFile=build-keys/omalauncher-release.p12
+          storePassword=android
+          keyAlias=omalauncher
+          keyPassword=android
+          EOF
 
       - name: Check the tag matches the app version
         id: version
