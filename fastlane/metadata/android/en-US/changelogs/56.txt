@@ -1,0 +1,1 @@
+FOSS: add GitHub Releases updates in Settings with APK integrity checks and direct Android Installer handoff. Play flavor keeps Google Play updates.
