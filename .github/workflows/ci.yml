@@ -106,7 +106,7 @@ jobs:
         with:
           name: omalauncher-${{ github.sha }}
           path: |
-            omalauncher-${{ github.sha }}
+            omalauncher-*.apk
             SHA256SUMS
           if-no-files-found: error
 
