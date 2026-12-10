@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 # A new push to a pull request cancels its run still going; every push to main is tested.
 concurrency:
@@ -27,11 +27,36 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      # Keep one stable debug key so APKs from successive builds can update each other.
+      - name: Restore APK signing key
+        id: signing-key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: omalauncher-debug-signing-v1
+
+      - name: Create APK signing key if needed
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              -keyalg RSA -keysize 2048 -validity 10000
+          fi
+
       # The NDK app/build.gradle.kts pins; installed up front so AGP doesn't download it mid-build.
       - name: Install the NDK
         run: |
           ndk=$(sed -n 's/^NDK_VERSION=//p' scripts/fetch-proot.sh)
           [ -d "$ANDROID_HOME/ndk/$ndk" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" >/dev/null
+
+      # Include proot so the published APK contains the optional Linux environment, not just the launcher shell.
+      - name: Fetch proot
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq libarchive-tools
+          scripts/fetch-proot.sh
 
       # libghostty-vt, the built-in terminal's engine: its library and its tests need it. Zig and its cache (the
       # source's packages and what it built) are kept between runs until the script changes.
@@ -66,17 +91,36 @@ jobs:
       - name: Test the C with sanitizers
         run: scripts/sanitize-c.sh
 
-      # Builds without proot (scripts/fetch-proot.sh), which is enough to compile wlbridge and run lint.
-      # The play build adds Play's in-app updates and their dependencies; linting it too catches what they break.
       - name: Build and lint
         run: ./gradlew :app:assembleFossDebug :app:lintFossDebug :app:lintPlayDebug
 
+      - name: Prepare APK and checksum
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          cp app/build/outputs/apk/foss/debug/app-foss-debug.apk omalauncher-${GITHUB_SHA::7}.apk
+          sha256sum omalauncher-${GITHUB_SHA::7}.apk > SHA256SUMS
+
       - name: Upload the debug APK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7
         with:
-          name: app-foss-debug
-          path: app/build/outputs/apk/foss/debug/app-foss-debug.apk
+          name: omalauncher-${{ github.sha }}
+          path: |
+            omalauncher-${{ github.sha }}
+            SHA256SUMS
           if-no-files-found: error
+
+      # Each successful main build gets its own installable GitHub Release.
+      - name: Publish APK release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${GITHUB_RUN_NUMBER}" \
+            "omalauncher-${GITHUB_SHA::7}.apk" SHA256SUMS \
+            --title "OmaLauncher build #${GITHUB_RUN_NUMBER}" \
+            --notes "Automatically built from main at commit ${GITHUB_SHA}. Install the APK directly on an ARM64 Android device. Verify it with: sha256sum -c SHA256SUMS." \
+            --target "$GITHUB_SHA"
 
       # The log shows only which test failed; its report has the message and the stack trace.
       - name: Upload test reports
