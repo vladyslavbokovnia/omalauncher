@@ -29,7 +29,16 @@ fetch() {
   echo "fetching $name source"
   curl -fsSL "$url" -o "$WORK/$name.archive"
   echo "$sha  $WORK/$name.archive" | shasum -a 256 -c --status || { echo "$name: SHA256 mismatch" >&2; exit 1; }
-  (cd "$WORK" && bsdtar xf "$name.archive")
+  python3 - "$WORK/$name.archive" "$WORK" <<'PY'
+import sys, tarfile, zipfile
+archive, destination = sys.argv[1:3]
+if zipfile.is_zipfile(archive):
+    with zipfile.ZipFile(archive) as z:
+        z.extractall(destination)
+else:
+    with tarfile.open(archive, "r:*") as t:
+        t.extractall(destination, filter="data")
+PY
 }
 
 fetch talloc "https://www.samba.org/ftp/talloc/talloc-$TALLOC.tar.gz" \
