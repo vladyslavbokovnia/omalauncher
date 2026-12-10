@@ -27,24 +27,17 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      # Keep one stable debug key so APKs from successive builds can update each other.
-      - name: Restore APK signing key
-        id: signing-key
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: omalauncher-debug-signing-v1
-
-      - name: Create APK signing key if needed
+      # Use the same committed signing identity for every build. The key is public by design.
+      - name: Configure permanent APK signing key
         run: |
-          mkdir -p "$HOME/.android"
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
-            keytool -genkeypair -v \
-              -keystore "$HOME/.android/debug.keystore" \
-              -storepass android -alias androiddebugkey -keypass android \
-              -dname "CN=Android Debug,O=Android,C=US" \
-              -keyalg RSA -keysize 2048 -validity 10000
-          fi
+          mkdir -p build-keys
+          base64 --decode build-keys/omalauncher-release.p12.b64 > build-keys/omalauncher-release.p12
+          cat > keystore.properties <<'EOF'
+          storeFile=build-keys/omalauncher-release.p12
+          storePassword=android
+          keyAlias=omalauncher
+          keyPassword=android
+          EOF
 
       # The NDK app/build.gradle.kts pins; installed up front so AGP doesn't download it mid-build.
       - name: Install the NDK
@@ -92,15 +85,15 @@ jobs:
         run: scripts/sanitize-c.sh
 
       - name: Build and lint
-        run: ./gradlew :app:assembleFossDebug :app:lintFossDebug :app:lintPlayDebug
+        run: ./gradlew :app:assembleFossRelease :app:lintFossDebug :app:lintPlayDebug
 
       - name: Prepare APK and checksum
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          cp app/build/outputs/apk/foss/debug/app-foss-debug.apk omalauncher-${GITHUB_SHA::7}.apk
+          cp app/build/outputs/apk/foss/release/app-foss-release.apk omalauncher-${GITHUB_SHA::7}.apk
           sha256sum omalauncher-${GITHUB_SHA::7}.apk > SHA256SUMS
 
-      - name: Upload the debug APK
+      - name: Upload the release APK
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7
         with:
