@@ -1,21 +1,16 @@
 # Releasing
 
 The Play listing lives in `fastlane/metadata/android/en-US` (title, short and
-full description, `changelogs/<versionCode>.txt`, images). Publishing runs
-locally; only the maintainer can upload. Release builds are signed with the upload key described in
-`keystore.properties` at the repo root (gitignored), otherwise with the debug
-key, which Play rejects:
+full description, `changelogs/<versionCode>.txt`, images). Publishing to Play
+runs locally; only the maintainer can upload. Play builds use the private upload
+key in the gitignored `keystore.properties` file and the Play service-account
+key at `fastlane/play-store-key.json` (also gitignored).
 
-```properties
-storeFile=../omalauncher-upload.jks
-storePassword=...
-keyAlias=upload
-keyPassword=...
-```
-
-`storeFile` is relative to the repo root; keep the keystore outside it.
-fastlane needs the Play service-account key at `fastlane/play-store-key.json`
-(gitignored).
+The public FOSS APK built by GitHub Actions uses the permanent signing identity
+stored in `build-keys/omalauncher-release.p12.b64`. It requires no GitHub
+Secrets or signing-key cache. The keystore and its password are intentionally
+public, so anyone can create an APK with the same Android signing identity.
+Do not reuse this key for Play Store releases.
 
 ```sh
 ./scripts/fetch-proot.sh                  # jniLibs aren't in git; a release build fails without them
