@@ -45,6 +45,9 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   files from anywhere on the phone (Download
                                   too); copies them into dir (~/Downloads) and
                                   prints their paths
+       omalauncher bluetooth      paired Bluetooth devices: [{name, address, type,
+                                  connected, audio}]; audio is true when the device
+                                  is connected as A2DP or HFP (microphone available)
        omalauncher usb list       connected USB devices: [{deviceId, vendorId,
                                   productId, name, product, manufacturer}]
        omalauncher usb open <id>  asks the user for permission if needed, then
@@ -120,7 +123,7 @@ while [ $# -gt 0 ]; do
 done
 set -- "$cmd" ${words[@]+"${words[@]}"}
 case $1 in
-  location | battery | version | folders) [ $# -eq 1 ] || usage ;;
+  location | battery | version | folders | bluetooth) [ $# -eq 1 ] || usage ;;
   ls) [ $# -le 2 ] || usage ;;
   calendar) [ $# -le 2 ] || usage ;;
   airpods) [ $# -le 3 ] || usage ;;
