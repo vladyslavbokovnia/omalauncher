@@ -31,6 +31,7 @@ import dev.omalauncher.widgets.lang.Value
 import dev.omalauncher.widgets.lang.bool
 import dev.omalauncher.widgets.runtime.Aap
 import dev.omalauncher.widgets.runtime.AirPods
+import dev.omalauncher.widgets.runtime.BluetoothDevices
 import dev.omalauncher.widgets.runtime.PhoneCalendar
 import dev.omalauncher.widgets.runtime.PhoneLocation
 import kotlinx.coroutines.CoroutineScope
@@ -65,6 +66,7 @@ class PhoneBridge(
     private val usb: UsbBridge,
     private val scope: CoroutineScope,
 ) {
+    private val bluetooth = BluetoothDevices(context)
     private val inbox = File(proot.runtimeDir, "phone")
     private var observer: FileObserver? = null
 
@@ -119,6 +121,7 @@ class PhoneBridge(
                     "link" -> link().handle(args.drop(1), deviceSync())
                     "devices" -> link().devices(args.drop(1), deviceSync())
                     "usb" -> usb(args.getOrNull(1), args.getOrNull(2))
+                    "bluetooth" -> bluetooth()
                     else -> Answer.Usage("unknown command '${args[0]}'")
                 }
             } catch (e: Exception) {
@@ -284,11 +287,16 @@ class PhoneBridge(
         return Answer.Ok(after.without("supported", "granted"))
     }
 
+    private fun bluetooth(): Answer {
+        if (!bluetooth.granted) return Answer.Denied(NOT_ALLOWED.format("Bluetooth"))
+        if (!bluetooth.enabled) return Answer.Error("Bluetooth is off")
+        return Answer.Ok(bluetooth.list())
+    }
+
     private suspend fun usb(
         sub: String?,
         arg: String?,
-    ): Answer =
-        when (sub) {
+    ): Answer =        when (sub) {
             "list" -> Answer.Ok(usb.list())
             "open" -> {
                 val id = arg?.toIntOrNull() ?: return Answer.Usage("usb open: a deviceId from `omalauncher usb list`")
@@ -324,7 +332,7 @@ class PhoneBridge(
         const val COMMAND = "omalauncher"
         const val OLD_COMMAND = "phone"
         const val SCRIPT = "$COMMAND.sh"
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "usb", "version")
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "bluetooth", "usb", "version")
         const val NO_NOTIFICATIONS = "the launcher may not post notifications; turn them on in its settings (permissions), or the \"agents and scripts\" ones in Android's"
         const val NOT_ALLOWED = "the launcher isn't allowed the %s; a widget that shows it asks, or Android's settings for the app"
         const val LOCATION_MS = 10_000L
