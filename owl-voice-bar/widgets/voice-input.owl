@@ -1,0 +1,41 @@
+widget "voice input" {
+  page: 1
+  order: 40
+  size: 6x2
+  minSize: 4x1
+  meta { description: "Tap the mic and speak: the words are shown, then copied, asked of your agent or typed into a Linux window"; version: "1.0"; license: "MIT"; category: "productivity"; owl: 15 }
+
+  source said = android.speech
+  state last = "" persist
+  state typing = false persist
+
+  on said.final {
+    if value {
+      last = value
+      if typing { typeText(value + " ") }
+    }
+  }
+
+  Column {
+    gap: 6
+    padding: [10, 12]
+    Row {
+      gap: 12
+      align: center
+      Text { text: said.listening ? "⏹" : "🎤"; onTap: speech("toggle") }
+      Text {
+        weight: 1
+        text: said.listening ? said.text : (last == "" ? "tap the mic" : last)
+        color: said.listening ? accent : foreground
+      }
+    }
+    Row {
+      gap: 14
+      Text { text: "ask"; color: accent; onTap: { if last != "" { ask(last) } } }
+      Text { text: "copy"; color: accent; onTap: { if last != "" { copy(last) } } }
+      Text { text: typing ? "type: on" : "type: off"; color: typing ? accent : muted; onTap: typing = !typing }
+      Text { text: "clear"; color: muted; onTap: last = "" }
+    }
+    if said.error { Text { text: said.error; style: small; color: muted } }
+  }
+}

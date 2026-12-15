@@ -283,6 +283,10 @@ class WidgetServices(
 
     override fun heard(owner: Any) = runtime.dictation.heard(owner)
 
+    override fun speak(text: String) = runtime.speaker.speak(text)
+
+    override fun speakStop() = runtime.speaker.stop()
+
     private fun profileKind(user: UserHandle): String? =
         if (user == Process.myUserHandle()) null else profileKind(context.getSystemService(UserManager::class.java).getSerialNumberForUser(user))
 

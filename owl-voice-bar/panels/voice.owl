@@ -1,0 +1,38 @@
+panel "voice" {
+  meta { owl: 19 }
+  keyboard: false
+  opacity: 0.97
+
+  source said = android.speech
+  state last = "" persist
+
+  on said.final {
+    if value { last = value }
+  }
+
+  Column {
+    gap: 16
+    padding: 24
+    Row {
+      align: center
+      gap: 12
+      padding: [14, 12]
+      border: 1
+      borderColor: said.listening ? accent : border
+      onTap: speech("toggle")
+      Text { text: said.listening ? "⏹" : "🎤"; color: said.listening ? accent : foreground }
+      Text { text: said.listening ? "listening… tap to stop" : "tap to speak"; color: said.listening ? accent : muted }
+    }
+    Text {
+      text: said.listening ? said.text : last
+      color: said.listening ? accent : foreground
+    }
+    Row {
+      gap: 18
+      Text { text: "ask"; color: accent; onTap: { if last != "" { ask(last); close() } } }
+      Text { text: "copy"; color: accent; onTap: { if last != "" { copy(last) } } }
+      Text { text: "clear"; color: muted; onTap: last = "" }
+    }
+    if said.error { Text { text: said.error; style: small; color: muted } }
+  }
+}

@@ -1,0 +1,27 @@
+widget "read aloud" {
+  page: 1
+  order: 50
+  size: 6x1
+  minSize: 4x1
+  meta { description: "Type or paste text and have the phone read it aloud; needs a launcher with speak (owl 31)"; version: "1.0"; license: "MIT"; category: "productivity"; owl: 31 }
+
+  state t = ""
+
+  Row {
+    align: center
+    gap: 10
+    padding: [14, 12]
+    border: 1
+    borderColor: border
+    Input {
+      weight: 1
+      text: t
+      underline: false
+      placeholder: "text to read aloud…"
+      onChange: t = value
+      onSubmit: speak(value)
+    }
+    Text { text: "▶"; color: accent; onTap: { if t != "" { speak(t) } } }
+    Text { text: "⏹"; color: muted; onTap: speakStop() }
+  }
+}

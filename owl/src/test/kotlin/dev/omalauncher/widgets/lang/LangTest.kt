@@ -1393,6 +1393,18 @@ class LangTest {
         Compiler.compile("keybar {\n meta { owl: 15 }\n Box { onPress: haptic(); onTap: pickImages(); Text { text: 1 } } }")
     }
 
+    @Test fun speakReadsTextAloud() {
+        val src = "widget {\n meta { owl: 31 }\n Text { text: 1; onTap: speak(\"hello\") } }"
+        val p = Compiler.compile(src)
+        assertEquals("read aloud: hello", p.commands.first())
+        val host = TestHost(p)
+        (p.root.single() as WNode.Element).handlers["onTap"]!!.run(Env.root(host), listOf(Num(0.0), Num(0.0)))
+        assertEquals(listOf("speak hello"), host.actions)
+        assertTrue(compileError(src.replace("owl: 31", "owl: 30")).contains("needs owl 31"))
+        Compiler.compile(src.replace("speak(\"hello\")", "speakStop()"))
+        assertTrue(compileError(src.replace("speak(\"hello\")", "speak()")).isNotEmpty())
+    }
+
     @Test fun speechDictatesIntoASource() {
         val src = "widget {\n meta { owl: 15 }\n source said = android.speech\n on said.final { if value { typeText(value) } }\n Text { text: said.text; onTap: speech(\"toggle\") } }"
         val p = Compiler.compile(src)
