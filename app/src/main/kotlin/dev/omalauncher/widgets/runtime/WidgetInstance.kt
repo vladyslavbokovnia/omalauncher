@@ -145,6 +145,10 @@ interface Services {
         word: String,
     ) {}
 
+    fun speak(text: String) {}
+
+    fun speakStop() {}
+
     fun heard(owner: Any): String? = null
 
     fun androidImage(src: String): Bitmap? = null
@@ -536,6 +540,10 @@ class WidgetInstance(
         if (name == "sound") {
             args.firstOrNull().textOrNull()?.let { sound(it) }
             return
+        }
+        if (name == "speak" || name == "speakStop") {
+            if (inTrigger && !foreground()) return report("$name(...) in a trigger works only while the app or screen is open")
+            return if (name == "speak") services.speak(args.firstOrNull().textOrNull().orEmpty()) else services.speakStop()
         }
         if (name == "web") {
             if (browsers.isEmpty()) return report("web(...) needs a Browser tile in this widget")
