@@ -86,6 +86,16 @@
     <string name="settings_launcher_update_available">új Omalauncher érhető el a Google Playen</string>
     <string name="settings_launcher_update_failed">a Google Play nem tudta frissíteni az Omalaunchert</string>
     <string name="settings_launcher_update_github">Omalauncher %1$s → %2$s a GitHubon</string>
+    <string name="settings_launcher_installed_version">telepített verzió: %1$s</string>
+    <string name="settings_launcher_original_latest">legújabb eredeti kiadás: %1$s</string>
+    <string name="settings_launcher_fork_latest">legújabb forkkiadás: %1$s</string>
+    <string name="settings_launcher_not_published">nincs közzétéve</string>
+    <string name="settings_launcher_download_fork">forkfrissítés letöltése és telepítése</string>
+    <string name="settings_launcher_downloading_fork">forkfrissítés letöltése · %1$d%%</string>
+    <string name="settings_launcher_install_permission">Engedélyezd az Omalauncher alkalmazásból történő telepítést az Android beállításaiban, majd koppints újra</string>
+    <string name="settings_launcher_fork_no_apk">a legújabb forkkiadáshoz nincs APK-fájl</string>
+    <string name="settings_launcher_download_failed">nem sikerült letölteni vagy megnyitni a forkfrissítést</string>
+    <string name="settings_launcher_check_failed">nem sikerült ellenőrizni a GitHub-kiadásokat</string>
     <string name="settings_update_all">összes frissítése</string>
     <string name="settings_check">ellenőrzés</string>
     <string name="settings_update">frissítés</string>
