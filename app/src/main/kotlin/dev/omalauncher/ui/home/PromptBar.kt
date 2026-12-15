@@ -87,9 +87,9 @@ import dev.omalauncher.ui.ClearTextButton
 import dev.omalauncher.ui.EdgeGap
 import dev.omalauncher.ui.Glyph
 import dev.omalauncher.ui.HomeGap
-import dev.omalauncher.ui.LauncherStyle
+import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.Mono
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.Symbol
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.keyActivated
@@ -139,10 +139,11 @@ internal fun PromptBar(
             return
         }
         runtime.terminal("${agentInvocation(target.bin, p)}; exec bash", target.name, target)
-        state.query = ""
+        val staysUntilCovered = runtime.builtInTerminal && panelShown
+        if (!staysUntilCovered) state.query = ""
         focusManager.clearFocus()
         keyboard?.hide()
-        state.closeNow()
+        if (!staysUntilCovered) state.closeNow()
     }
 
     fun drawer() = if (panelShown) runtime.widgets.drawerPanel()?.let { runtime.widgets.panelInstance(it)?.second } else null

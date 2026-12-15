@@ -57,6 +57,7 @@ import dev.omalauncher.net.openHttp
 import dev.omalauncher.net.pin
 import dev.omalauncher.system.openUrl
 import dev.omalauncher.system.readUpTo
+import dev.omalauncher.widgets.lang.STORE_APP
 import dev.omalauncher.widgets.lang.sha256Hex
 import dev.omalauncher.upgrade.writeAtomically
 import dev.omalauncher.widgets.lang.Builtins
@@ -84,9 +85,10 @@ import dev.omalauncher.ui.home.AppHit
 import dev.omalauncher.ui.EmbeddedBrowser
 import dev.omalauncher.ui.home.act
 import dev.omalauncher.ui.home.actionWords
+import dev.omalauncher.ui.home.linuxHits
 import dev.omalauncher.ui.home.kind
 import dev.omalauncher.ui.home.profileKind
-import dev.omalauncher.ui.LauncherStyle
+import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.settings.SettingsPage
 import dev.omalauncher.ui.home.allApps
 import dev.omalauncher.ui.home.appIconOf
@@ -101,6 +103,9 @@ import dev.omalauncher.widgets.runtime.Motion
 import dev.omalauncher.widgets.runtime.Notifications
 import dev.omalauncher.widgets.runtime.PhoneCalls
 import dev.omalauncher.widgets.runtime.PhoneSms
+import dev.omalauncher.widgets.runtime.PickedImages
+import dev.omalauncher.widgets.runtime.import
+import dev.omalauncher.PickActivity
 import dev.omalauncher.widgets.runtime.Services
 import dev.omalauncher.widgets.runtime.Sim
 import dev.omalauncher.widgets.runtime.Streams
@@ -537,7 +542,7 @@ class WidgetServices(
     private fun drawer(): Value {
         val apps = runtime.androidApps
         val hits =
-            runtime.widgets.apps().sortedBy { it.name.lowercase() }.map { AppHit.Owl(it) } + runtime.linuxApps.apps.map { AppHit.Linux(it) } +
+            runtime.widgets.apps().sortedBy { it.name.lowercase() }.map { AppHit.Owl(it) } + linuxHits(runtime) +
                 apps.shortcuts.filter { !it.work }.map { AppHit.Shortcut(it) } + apps.apps.filter { !it.work }.map { AppHit.Android(it) } +
                 apps.shortcuts.filter { it.work }.map { AppHit.Shortcut(it) } + apps.apps.filter { it.work }.map { AppHit.Android(it) }
         val voice = runtime.voice.canTalk
@@ -942,6 +947,7 @@ class WidgetServices(
         }
 
     private fun hitOf(key: String): AppHit? {
+        if (key == STORE_APP) return AppHit.Store(runtime.storeLabel)
         val apps = allApps(runtime)
         return apps.firstOrNull { it.key == key } ?: apps.firstOrNull { it.key == "a:$key" }
     }
@@ -971,6 +977,23 @@ class WidgetServices(
     }
 
     override fun clipboardText(): String = context.clipboardText(MAX_TEXT)
+
+    override fun pickImages(
+        many: Boolean,
+        into: PickedImages,
+        done: (List<String>) -> Unit,
+    ) {
+        val picked = PickActivity.picked()
+        val intent =
+            Intent(context, PickActivity::class.java)
+                .putExtra(PickActivity.EXTRA_PHOTOS, if (many) PickActivity.PHOTOS else PickActivity.PHOTO)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (runCatching { context.startActivity(intent) }.isFailure) return done(emptyList())
+        scope.launch {
+            val uris = picked.await()
+            done(withContext(Dispatchers.IO) { uris.mapNotNull { into.import(context.contentResolver, it) } })
+        }
+    }
 
     private fun copy(text: String) {
         context.copyText("widget", text)

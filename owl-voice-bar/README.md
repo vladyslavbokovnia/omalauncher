@@ -7,7 +7,7 @@
 | `widgets/ai-bar-voice.owl` | нижняя панель на owl: недавние приложения, поле ввода, меню агентов, микрофон | любой (owl 15) |
 | `widgets/voice-input.owl` | плитка диктовки: ask, copy, печать в окно Linux | любой (owl 15) |
 | `panels/voice.owl` | голосовая панель на весь экран для жеста | любой (owl 19) |
-| `widgets/read-aloud.owl` | текст в поле читается вслух (`speak`, `speakStop`) | этот форк, owl 31 |
+| `widgets/read-aloud.owl` | текст в поле читается вслух (`speak`, `speakStop`) | этот форк, owl 33 |
 
 ## Установка
 

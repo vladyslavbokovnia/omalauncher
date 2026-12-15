@@ -30,8 +30,8 @@ import dev.omalauncher.theme.Setting
 import dev.omalauncher.theme.Style
 import dev.omalauncher.ui.home.EmbeddedTerminal
 import dev.omalauncher.ui.EmbeddedBrowser
-import dev.omalauncher.ui.LauncherStyle
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.widgets.HTTP_TOO_BIG
 import dev.omalauncher.widgets.lang.Budget
 import dev.omalauncher.widgets.lang.Env
@@ -61,6 +61,7 @@ import dev.omalauncher.widgets.lang.WidgetError
 import dev.omalauncher.widgets.lang.bool
 import dev.omalauncher.widgets.lang.num
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
@@ -69,9 +70,11 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.isActive
@@ -166,6 +169,12 @@ interface Services {
 
     fun clipboardText(): String = ""
 
+    fun pickImages(
+        many: Boolean,
+        into: PickedImages,
+        done: (List<String>) -> Unit,
+    ) = done(emptyList())
+
     fun act(
         name: String,
         args: List<Value>,
@@ -200,6 +209,7 @@ class WidgetInstance(
     /** Snapshot state. */
     private val foreground: () -> Boolean = { false },
     private val onRetract: (String) -> Unit = {},
+    pickedDir: File? = null,
 ) : Host {
     override val budget = Budget()
     val root = Env.root(this)
@@ -212,7 +222,8 @@ class WidgetInstance(
     private var handling = 0
     private var inFrame = false
     private val cells = arrayOfNulls<State<Value>>(program.globals.size)
-    private val images = WidgetImages(program, services, ::report, ::retract)
+    private val picked = pickedDir?.let(::PickedImages)
+    private val images = WidgetImages(program, services, ::report, ::retract) { src -> picked?.file(src) }
     private val fonts = WidgetFonts(program, services, ::report)
 
     private var scope: CoroutineScope? = null
@@ -379,6 +390,10 @@ class WidgetInstance(
         lentTime = 0.0
     }
 
+    fun holdClock() {
+        clockStart = NOT_STARTED
+    }
+
     suspend fun awaitTimeRead() {
         while (timeWake.tryReceive().isSuccess) Unit
         if (timeRead) return
@@ -433,6 +448,14 @@ class WidgetInstance(
         screenRight.doubleValue = right
     }
 
+    private val screenRadius = mutableDoubleStateOf(0.0)
+
+    val screenRadiusDp: Double get() = screenRadius.doubleValue
+
+    fun setScreenRadius(dp: Double) {
+        screenRadius.doubleValue = dp
+    }
+
     var query by mutableStateOf<() -> String>({ "" })
 
     override fun tile(name: String): Value {
@@ -450,6 +473,7 @@ class WidgetInstance(
                 "screenTop" -> screenTop.doubleValue
                 "screenLeft" -> screenLeft.doubleValue
                 "screenRight" -> screenRight.doubleValue
+                "screenRadius" -> screenRadius.doubleValue
                 "cols" -> tileSize.value[0]
                 "rows" -> tileSize.value[1]
                 "tileWidth" -> tileSize.value[2]
@@ -497,6 +521,18 @@ class WidgetInstance(
     override fun pasteInto(slot: Int) {
         if (inTrigger) return report("paste() works in a handler of a touch like onTap, not in a trigger")
         write(slot, Str(services.clipboardText()))
+    }
+
+    override fun pickImagesInto(
+        slot: Int,
+        many: Boolean,
+    ) {
+        if (inTrigger) return report("pickImage() works in onTap, not in a trigger")
+        val into = picked ?: return
+        services.pickImages(many, into) { srcs ->
+            if (srcs.isEmpty()) return@pickImages
+            write(slot, if (many) Lst(srcs.map(::Str)) else Str(srcs.first()))
+        }
     }
 
     private val posts = java.util.concurrent.ConcurrentHashMap<Int, Int>()
@@ -729,6 +765,10 @@ class WidgetInstance(
         this.scope = scope
         images.scope = scope
         fonts.scope = scope
+        picked?.let { store ->
+            val kept = PickedImages.mentioned(persisted.map { read(it) })
+            jobs += scope.launch(Dispatchers.IO) { store.sweep(kept) }
+        }
         jobs +=
             scope.launch {
                 var shown = foreground()
@@ -772,6 +812,8 @@ class WidgetInstance(
                         val pushed =
                             when {
                                 g.kind == "android.speech" -> services.speechUpdates(this@WidgetInstance)
+                                g.kind == "android.motion" && program.kind == OwlKind.Wallpaper -> services.androidUpdates("motion")?.let(::unlessStill)
+                                g.kind == "android.media" && program.kind == OwlKind.Wallpaper -> services.androidUpdates("media")?.map(::onlyWhetherPlaying)?.distinctUntilChanged()
                                 g.kind.startsWith("android.") -> services.androidUpdates(g.kind.removePrefix("android."))
                                 else -> null
                             }
@@ -1116,8 +1158,14 @@ class WidgetInstance(
         val read = timeRead
         val n = (eval(ev, root, "fps") as? Num)?.v
         timeRead = read
-        return if (n == null || n.isNaN()) MAX_FPS.toDouble() else n.coerceIn(1.0, MAX_FPS.toDouble())
+        val fewest = if (program.kind == OwlKind.Wallpaper && n != null && n <= 0) 0.0 else 1.0
+        return if (n == null || n.isNaN()) MAX_FPS.toDouble() else n.coerceIn(fewest, MAX_FPS.toDouble())
     }
+
+    val standsStill get() = frameRate() == 0.0
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun unlessStill(updates: Flow<Value>): Flow<Value> = snapshotFlow { standsStill }.flatMapLatest { if (it) emptyFlow() else updates }
 
     fun holdsHome() = program.lock?.let { eval(it, root, "lock").truthy } == true
 
@@ -1326,3 +1374,5 @@ class WidgetInstance(
 private fun httpFailure(r: ShellResult) = "${if (r.code > 0) "HTTP ${r.code}" else "request failed"}: ${r.err}"
 
 private fun commandFailure(r: ShellResult) = "exit ${r.code}: ${r.err.lines().take(3).joinToString(" / ")}"
+
+internal fun onlyWhetherPlaying(media: Value): Value = Obj((media as? Obj)?.fields.orEmpty().filterKeys { it == "available" || it == "playing" })

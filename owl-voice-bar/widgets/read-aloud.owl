@@ -3,7 +3,7 @@ widget "read aloud" {
   order: 50
   size: 6x1
   minSize: 4x1
-  meta { description: "Type or paste text and have the phone read it aloud; needs a launcher with speak (owl 31)"; version: "1.0"; license: "MIT"; category: "productivity"; owl: 31 }
+  meta { description: "Type or paste text and have the phone read it aloud; needs a launcher with speak (owl 33)"; version: "1.0"; license: "MIT"; category: "productivity"; owl: 33 }
 
   state t = ""
 
