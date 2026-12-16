@@ -1427,6 +1427,15 @@ class Compiler private constructor(
                         null -> if (call.args.size == 3) commands += "press the buttons on notifications, or reply to them as you with text built from widget values"
                     }
                 }
+                if (call.name == "voice") {
+                    if (handlerName !in setOf("onTap", "onLongPress", "onSubmit")) {
+                        fail("voice(...) controls the live Voice session, so it works only in onTap, onLongPress or onSubmit", call.pos)
+                    }
+                    if (c == "pickImage" && handlerName != "onTap") {
+                        fail("voice(\"pickImage\") opens Android's photo picker, so it works only in onTap", call.pos)
+                    }
+                    commands += "control the live Voice session, send prompts to its selected agent, and approve its actions"
+                }
                 if (call.name == "sound") webFile(call.args[0], scope, "sound")
                 if (call.name == "pressKey") {
                     (args[0].const as? Str)?.v?.let { if (KeyNames.combo(it) == null) fail(KeyNames.help, call.args[0].pos) }
