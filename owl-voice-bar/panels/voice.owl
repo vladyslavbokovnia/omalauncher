@@ -73,6 +73,7 @@ panel "voice" {
     }
 
     if said.error { Text { text: said.error; style: small; color: red } }
+    if v.installing != null { Text { text: "installing " + v.installing.name + "…"; style: small; color: accent } }
     if v.notice != null { Text { text: v.notice; style: small; color: red } }
     if v.needsLogin {
       Text { text: "log in to ${v.agent.name}"; color: accent; onTap: voice("login") }
