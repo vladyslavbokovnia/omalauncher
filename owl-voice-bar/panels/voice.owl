@@ -82,7 +82,7 @@ panel "voice" {
       scroll: true
       gap: 8
       height: 240
-      for e in v.transcript key (e.who + e.text) {
+      for e, i in v.transcript key i {
         Column {
           gap: 2
           Text { text: e.who; style: small; color: muted }
