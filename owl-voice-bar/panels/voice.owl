@@ -18,6 +18,7 @@ panel "voice" {
   }
 
   Column {
+    scroll: true
     gap: 12
     padding: 18
 
