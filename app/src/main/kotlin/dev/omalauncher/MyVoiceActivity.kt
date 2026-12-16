@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.omalauncher.ui.settings.SettingsPage
-import dev.omalauncher.ui.voice.MyVoiceScreen
+import dev.omalauncher.ui.myvoice.MyVoiceScreen
 
 class MyVoiceActivity : InstantActivity() {
     private var opens by mutableIntStateOf(0)
