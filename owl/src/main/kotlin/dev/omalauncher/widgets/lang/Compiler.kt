@@ -1436,6 +1436,8 @@ class Compiler private constructor(
                         fail("voice(\"pickImage\") opens Android's photo picker, so it works only in onTap", call.pos)
                     }
                     commands += "control the live Voice session, send prompts to its selected agent, and approve its actions"
+                    if (c == "pickImage") commands += "attach a photo you pick on Android to the Voice conversation"
+                    if (c == "login") commands += "open the selected agent's login terminal"
                 }
                 if (call.name == "sound") webFile(call.args[0], scope, "sound")
                 if (call.name == "pressKey") {
