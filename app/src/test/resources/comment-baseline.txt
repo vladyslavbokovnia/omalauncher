@@ -128,7 +128,7 @@
 9 app/src/main/kotlin/dev/omalauncher/ui/terminal/NativeTerminalView.kt
 3 app/src/main/kotlin/dev/omalauncher/ui/terminal/TerminalLook.kt
 3 app/src/main/kotlin/dev/omalauncher/ui/terminal/TerminalWindows.kt
-13 app/src/main/kotlin/dev/omalauncher/ui/myvoice/MyVoiceScreen.kt
+14 app/src/main/kotlin/dev/omalauncher/ui/myvoice/MyVoiceScreen.kt
 14 app/src/main/kotlin/dev/omalauncher/ui/voice/VoiceScreen.kt
 4 app/src/main/kotlin/dev/omalauncher/upgrade/AppVersion.kt
 22 app/src/main/kotlin/dev/omalauncher/upgrade/ManagedFiles.kt
@@ -190,6 +190,7 @@
 8 app/src/main/kotlin/dev/omalauncher/widgets/runtime/WidgetImages.kt
 28 app/src/main/kotlin/dev/omalauncher/widgets/runtime/WidgetInstance.kt
 1 app/src/main/kotlin/dev/omalauncher/widgets/runtime/WsInbox.kt
+8 app/src/main/kotlin/dev/omalauncher/widgets/runtime/BluetoothDevices.kt
 1 app/src/play/kotlin/dev/omalauncher/LauncherUpdates.kt
 2 app/src/test/kotlin/dev/omalauncher/apps/IconPackTest.kt
 4 app/src/test/kotlin/dev/omalauncher/linux/AgentsTest.kt
