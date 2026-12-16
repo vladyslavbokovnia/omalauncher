@@ -368,6 +368,7 @@ class WidgetServices(
                 "voice" to (session.voice?.let(::Str) ?: Null),
                 "rate" to Num(session.rate.toDouble()),
                 "sendAfter" to Num(session.sendAfter.toDouble()),
+                "speaking" to bool(runtime.speaker.speaking),
                 "ttsReady" to bool(runtime.speaker.ready),
                 "ttsLocale" to Str(runtime.speaker.locale.toLanguageTag()),
                 "ttsProblem" to (runtime.speaker.problem?.let(::Str) ?: Null),
