@@ -73,6 +73,9 @@ panel "voice" {
 
     if said.error { Text { text: said.error; style: small; color: red } }
     if v.notice != null { Text { text: v.notice; style: small; color: red } }
+    if v.needsLogin {
+      Text { text: "log in to ${v.agent.name}"; color: accent; onTap: voice("login") }
+    }
 
     Column {
       scroll: true
@@ -94,7 +97,7 @@ panel "voice" {
       Row {
         align: center
         gap: 8
-        Text { text: v.steps[len(v.steps) - 1] ?? "working…"; style: small; color: muted; weight: 1 }
+        Text { text: len(v.steps) > 0 ? v.steps[len(v.steps) - 1] : "working…"; style: small; color: muted; weight: 1 }
         Text { text: "stop"; color: red; onTap: voice("stop") }
       }
     }
@@ -161,6 +164,28 @@ panel "voice" {
     if tuning {
       Input { text: language; placeholder: "language (empty = system)"; onChange: language = value }
       Input { text: ttsVoice; placeholder: "TTS voice name (optional)"; onChange: ttsVoice = value }
+      Text { text: v.ttsReady ? "available languages" : "loading speech engine…"; style: small; color: muted }
+      for lang in v.languages key lang {
+        Text {
+          text: lang
+          color: (language == lang || (language == "" && v.ttsLocale == lang)) ? accent : muted
+          onTap: { language = lang; ttsVoice = ""; voice("settings", lang, null, rate) }
+        }
+      }
+      Text { text: "voices for ${v.ttsLocale}"; style: small; color: muted }
+      for item in v.voices key item.name {
+        Text {
+          text: item.name + (item.online ? " · online" : "")
+          color: ttsVoice == item.name ? accent : foreground
+          onTap: { ttsVoice = item.name; voice("settings", language == "" ? item.language : language, item.name, rate) }
+        }
+      }
+      Text {
+        text: "use default voice"
+        color: muted
+        onTap: { ttsVoice = ""; voice("settings", language == "" ? null : language, null, rate) }
+      }
+      if v.ttsProblem != null { Text { text: v.ttsProblem; style: small; color: red } }
       Row {
         align: center
         Text { text: "speed ${rate}×"; color: muted }
