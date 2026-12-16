@@ -7,6 +7,7 @@ import java.io.File
 const val FILES_COMMAND = "omarchy-files"
 
 const val VOICE_COMMAND = "omarchy-voice"
+const val MYVOICE_COMMAND = "omarchy-myvoice"
 
 const val TERMINAL_COMMAND = "foot"
 
@@ -30,6 +31,7 @@ private val CURATED =
         "omarchy-files" to entry("Files", FILES_COMMAND, terminal = false, icon = bundledIcon("files")),
         "micro" to entry("Editor", EDIT_COMMAND, terminal = false, icon = bundledIcon("editor")),
         "omarchy-voice" to entry("Voice", VOICE_COMMAND, terminal = false, icon = bundledIcon("voice")),
+        "omarchy-myvoice" to entry("My Voice", MYVOICE_COMMAND, terminal = false, icon = bundledIcon("voice")),
         "cliamp" to entry("Cliamp", "cliamp", icon = bundledIcon("cliamp")),
     )
 
