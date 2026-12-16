@@ -44,7 +44,7 @@
 15 app/src/main/kotlin/dev/omalauncher/linux/LauncherFont.kt
 3 app/src/main/kotlin/dev/omalauncher/linux/LinuxApps.kt
 7 app/src/main/kotlin/dev/omalauncher/linux/LinuxDns.kt
-15 app/src/main/kotlin/dev/omalauncher/linux/OpenBridge.kt
+11 app/src/main/kotlin/dev/omalauncher/linux/OpenBridge.kt
 5 app/src/main/kotlin/dev/omalauncher/linux/Pacman.kt
 15 app/src/main/kotlin/dev/omalauncher/linux/PhoneBridge.kt
 14 app/src/main/kotlin/dev/omalauncher/linux/ProcShim.kt
