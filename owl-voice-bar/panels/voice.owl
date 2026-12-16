@@ -154,6 +154,7 @@ panel "voice" {
       Text { text: "paste attachment"; color: accent; onTap: { clip = paste(); if clip != "" { voice("attachText", clip); clip = "" } } }
       Text { text: v.typing ? "typing on" : "typing off"; color: v.typing ? accent : muted; onTap: voice("type", !v.typing) }
       Text { text: v.approveAll ? "allow all: on" : "allow all: off"; color: v.approveAll ? yellow : muted; onTap: voice("allowAll", !v.approveAll) }
+      if v.speaking { Text { text: "hush"; color: accent; onTap: voice("hush") } }
       Text { text: "new"; color: muted; onTap: voice("new") }
       if v.canResume { Text { text: "resume"; color: accent; onTap: voice("resume") } }
     }
