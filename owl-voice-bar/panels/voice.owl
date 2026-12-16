@@ -6,6 +6,7 @@ panel "voice" {
   source v = android.voice
   source said = android.speech
   state draft = ""
+  state clip = ""
   state language = ""
   state ttsVoice = ""
   state rate = 1.0
@@ -150,6 +151,7 @@ panel "voice" {
     Row {
       gap: 16
       Text { text: "photo"; color: accent; onTap: voice("pickImage") }
+      Text { text: "paste attachment"; color: accent; onTap: { clip = paste(); if clip != "" { voice("attachText", clip); clip = "" } } }
       Text { text: v.typing ? "typing on" : "typing off"; color: v.typing ? accent : muted; onTap: voice("type", !v.typing) }
       Text { text: v.approveAll ? "allow all: on" : "allow all: off"; color: v.approveAll ? yellow : muted; onTap: voice("allowAll", !v.approveAll) }
       Text { text: "new"; color: muted; onTap: voice("new") }
