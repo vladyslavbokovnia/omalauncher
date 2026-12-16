@@ -23,6 +23,7 @@ class OpenBridge(
     private val proot: Proot,
     private val onOpenFiles: (String) -> Unit,
     private val onOpenVoice: () -> Unit,
+    private val onOpenMyVoice: () -> Unit,
     private val onOpenTerminal: () -> Unit,
     private val onEdit: (String, String) -> Unit,
 ) {
@@ -53,6 +54,7 @@ class OpenBridge(
         val url = target.trim()
         if (url.startsWith(FILES_PREFIX)) return onOpenFiles(url.removePrefix(FILES_PREFIX))
         if (url == VOICE_PREFIX) return onOpenVoice()
+        if (url == MYVOICE_PREFIX) return onOpenMyVoice()
         if (url == TERMINAL_PREFIX) return onOpenTerminal()
         // Written by the omarchy-edit shim: its reply FIFO (no spaces, made by mktemp) and the file.
         if (url.startsWith(EDIT_PREFIX)) {
@@ -102,6 +104,13 @@ class OpenBridge(
                 timeout 2 sh -c 'printf "%s\n" "${'$'}1" > $guestFifo' sh "$VOICE_PREFIX"
                 """.trimIndent() + "\n"
             },
+            Managed.text(File(bin, MYVOICE_COMMAND), Policy.Owned, executable = true) {
+                """
+                #!/bin/sh
+                # omalauncher: opens My Voice, a personal fork of the voice screen (see OpenBridge.kt)
+                timeout 2 sh -c 'printf "%s\n" "${'$'}1" > $guestFifo' sh "$MYVOICE_PREFIX"
+                """.trimIndent() + "\n"
+            },
             Managed.text(File(bin, OMATERMINAL_COMMAND), Policy.Owned, executable = true) {
                 """
                 #!/bin/sh
@@ -138,6 +147,7 @@ class OpenBridge(
         const val FILES_PREFIX = "omarchy-files:"
         const val EDIT_PREFIX = "omarchy-edit:"
         const val VOICE_PREFIX = "omarchy-voice:"
+        const val MYVOICE_PREFIX = "omarchy-myvoice:"
         const val TERMINAL_PREFIX = "omaterminal:"
     }
 }

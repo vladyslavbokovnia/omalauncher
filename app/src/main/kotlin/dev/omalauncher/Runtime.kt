@@ -135,6 +135,7 @@ class Runtime(
             proot,
             onOpenFiles = ::openFiles,
             onOpenVoice = ::openVoice,
+            onOpenMyVoice = ::openMyVoice,
             onOpenTerminal = { scope.launch { openOmaterminal() } },
             onEdit = ::edit,
         )
@@ -778,6 +779,10 @@ class Runtime(
 
     fun openVoice() {
         InstantActivity.startInstantly(context, Intent(context, VoiceActivity::class.java))
+    }
+
+    fun openMyVoice() {
+        InstantActivity.startInstantly(context, Intent(context, MyVoiceActivity::class.java))
     }
 
     fun editByVoice(spec: WidgetSpec) {
