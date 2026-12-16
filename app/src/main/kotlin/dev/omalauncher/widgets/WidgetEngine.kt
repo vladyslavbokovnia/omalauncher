@@ -1257,6 +1257,7 @@ class WidgetEngine(
             with an app the user picks. `omalauncher version` prints the launcher's version and the commands it has.
             `omalauncher usb list` lists connected USB devices; `omalauncher usb open <id>` asks the user for Android permission,
             then gives Linux access to the device.
+            `omalauncher bluetooth` lists the Bluetooth devices connected to the phone (JSON).
 
             ## Other devices
 

@@ -44,7 +44,7 @@
 15 app/src/main/kotlin/dev/omalauncher/linux/LauncherFont.kt
 3 app/src/main/kotlin/dev/omalauncher/linux/LinuxApps.kt
 7 app/src/main/kotlin/dev/omalauncher/linux/LinuxDns.kt
-11 app/src/main/kotlin/dev/omalauncher/linux/OpenBridge.kt
+15 app/src/main/kotlin/dev/omalauncher/linux/OpenBridge.kt
 5 app/src/main/kotlin/dev/omalauncher/linux/Pacman.kt
 15 app/src/main/kotlin/dev/omalauncher/linux/PhoneBridge.kt
 14 app/src/main/kotlin/dev/omalauncher/linux/ProcShim.kt
@@ -128,6 +128,7 @@
 9 app/src/main/kotlin/dev/omalauncher/ui/terminal/NativeTerminalView.kt
 3 app/src/main/kotlin/dev/omalauncher/ui/terminal/TerminalLook.kt
 3 app/src/main/kotlin/dev/omalauncher/ui/terminal/TerminalWindows.kt
+13 app/src/main/kotlin/dev/omalauncher/ui/myvoice/MyVoiceScreen.kt
 14 app/src/main/kotlin/dev/omalauncher/ui/voice/VoiceScreen.kt
 4 app/src/main/kotlin/dev/omalauncher/upgrade/AppVersion.kt
 22 app/src/main/kotlin/dev/omalauncher/upgrade/ManagedFiles.kt
