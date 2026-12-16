@@ -1428,7 +1428,7 @@ class Compiler private constructor(
                     }
                 }
                 if (call.name == "voice") {
-                    if (handlerName !in setOf("onTap", "onLongPress", "onSubmit")) {
+                    if (handlerName !in setOf("onTap", "onLongPress", "onSubmit") && !(handlerName == "on said.final" && c == "ask")) {
                         fail("voice(...) controls the live Voice session, so it works only in onTap, onLongPress or onSubmit", call.pos)
                     }
                     if (c == "pickImage" && handlerName != "onTap") {
