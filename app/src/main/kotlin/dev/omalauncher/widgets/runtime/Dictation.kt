@@ -17,12 +17,14 @@ import dev.omalauncher.widgets.lang.bool
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onCompletion
 import dev.omalauncher.system.hasPermission
+import java.util.Locale
 
 @MainThread
 class Dictation(
     private val context: Context,
+    wanted: () -> Locale = { Locale.getDefault() },
 ) {
-    private val speech = Speech(context)
+    private val speech = Speech(context, wanted)
 
     private var owner by mutableStateOf<Any?>(null)
 
