@@ -346,8 +346,8 @@ internal val ACTION_WORDS =
         "speech" to setOf("start", "stop", "toggle", "cancel").let { Words(it, "speech takes ${it.joinToString()}; what's heard is in source x = android.speech") },
         "voice" to
             Words(
-                setOf("ask", "switch", "install", "stop", "hush", "type", "allowAll", "approve", "reply", "resume", "new", "attachText", "detach", "pickImage", "settings", "sendAfter", "login"),
-                "voice takes ask, switch, install, stop, hush, type, allowAll, approve, reply, resume, new, attachText, detach, pickImage, settings, sendAfter or login",
+                setOf("ask", "switch", "install", "stop", "hush", "type", "allowAll", "approve", "reply", "resume", "new", "attachText", "detach", "pickImage", "settings", "sendAfter", "login", "model"),
+                "voice takes ask, switch, install, stop, hush, type, allowAll, approve, reply, resume, new, attachText, detach, pickImage, settings, sendAfter, login or model",
                 forms =
                     mapOf(
                         "ask" to (2..2 to "voice(\"ask\", text)"),
@@ -367,6 +367,7 @@ internal val ACTION_WORDS =
                         "settings" to (4..4 to "voice(\"settings\", language, voice, rate)"),
                         "sendAfter" to (2..2 to "voice(\"sendAfter\", milliseconds)"),
                         "login" to (1..1 to "voice(\"login\")"),
+                        "model" to (3..3 to "voice(\"model\", \"recognition\" or \"reading\", \"download\" / \"cancel\" / \"delete\" / \"enable\" / \"disable\")"),
                     ),
             ),
         "latch" to KeyNames.latches.toSet().let { Words(it, "latch takes ${it.joinToString()}, and optionally once, locked or off") },
