@@ -145,7 +145,7 @@ internal val SINCE =
         listOf("screenRadius", RADIUS_SCREEN).associateWith { 31 } +
         listOf("pickImage", PICK_INTO_STATE).associateWith { 31 } +
         mapOf(STORE_ACTION to 32, WALLPAPER_FILE to 32) +
-        listOf("speak", "speakStop").associateWith { 33 }
+        listOf("speak", "speakStop").associateWith { 33 } + mapOf("android.voice" to 34, "voice" to 34)
 
 const val STORE_APP = "launcher:store"
 
