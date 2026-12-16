@@ -876,6 +876,7 @@ class Compiler private constructor(
                 if (e.name == "recent" || e.name == "strip") commands += "read the recently opened apps"
                 if (e.name == "drawer") commands += "read the launcher's apps (names and icons)"
                 if (e.name == "speech") commands += "listen through the microphone after a tap, and read what you say"
+                if (e.name == "voice") commands += "read the shared Voice conversation, selected agent, and queued attachments"
                 if (e.name == "location") commands += "read the phone's approximate location, once you allow it"
                 if (e.name == "calendar") commands += "read events in the phone's calendars, once you allow it"
                 if (e.name == "calls") commands += CALLS_COMMAND
