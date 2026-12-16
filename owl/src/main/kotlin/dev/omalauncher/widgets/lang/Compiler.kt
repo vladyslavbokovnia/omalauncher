@@ -1438,6 +1438,7 @@ class Compiler private constructor(
                     commands += "control the live Voice session, send prompts to its selected agent, and approve its actions"
                     if (c == "pickImage") commands += "attach a photo you pick on Android to the Voice conversation"
                     if (c == "login") commands += "open the selected agent's login terminal"
+                    if (c == "model") commands += "download, enable, disable or delete on-device voice recognition and reading models"
                 }
                 if (call.name == "sound") webFile(call.args[0], scope, "sound")
                 if (call.name == "pressKey") {
