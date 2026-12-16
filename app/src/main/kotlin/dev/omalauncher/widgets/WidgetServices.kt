@@ -750,6 +750,7 @@ class WidgetServices(
                     runtime.terminal(agent.command, agent.name, agent)
                 }
             }
+            done()
             return
         }
         when (name) {
