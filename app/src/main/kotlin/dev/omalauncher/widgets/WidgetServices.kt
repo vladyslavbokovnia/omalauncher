@@ -23,6 +23,8 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.ImageBitmap
 import dev.omalauncher.BuildConfig
@@ -243,6 +245,9 @@ class WidgetServices(
 
     private val shared = HashMap<String, Flow<Value>?>()
 
+    private var voiceLanguages by mutableStateOf<List<String>>(emptyList())
+    private var voiceOptions by mutableStateOf<List<Value>>(emptyList())
+
     override fun androidUpdates(name: String): Flow<Value>? =
         shared.getOrPut(name) { updatesOf(name)?.shareIn(scope, SharingStarted.WhileSubscribed(0, 0), replay = 1) }
 
@@ -265,7 +270,7 @@ class WidgetServices(
             "recent" -> snapshotFlow { recent() }
             "strip" -> snapshotFlow { strip() }
             "modifiers" -> snapshotFlow { modifiers() }
-            "voice" -> snapshotFlow { voiceValue() }.onStart { runtime.voice.opened() }.onCompletion { runtime.voice.closed() }
+            "voice" -> snapshotFlow { voiceValue() }.onStart { runtime.voice.opened(); refreshVoiceOptions() }.onCompletion { runtime.voice.closed() }
             "drawer" -> runtime.bootstrap.state.map(::linuxWord).distinctUntilChanged().flatMapLatest { snapshotFlow { drawer() } }
                 .conflate()
                 .transform {
@@ -294,6 +299,27 @@ class WidgetServices(
                 "icon" to Str("icon:$key"),
             ),
         )
+    }
+
+    private fun refreshVoiceOptions(language: String? = runtime.voice.language) {
+        runtime.speaker.warmUp()
+        scope.launch {
+            var tries = 0
+            while (!runtime.speaker.ready && tries++ < 30) delay(100)
+            voiceLanguages = runtime.speaker.languages()
+            val chosen = language ?: runtime.speaker.locale.language
+            voiceOptions =
+                runtime.speaker.voices(chosen).map { voice ->
+                    Obj(
+                        mapOf(
+                            "name" to Str(voice.name),
+                            "language" to Str(voice.locale.language),
+                            "locale" to Str(voice.locale.toLanguageTag()),
+                            "online" to bool(voice.isNetworkConnectionRequired),
+                        ),
+                    )
+                }
+        }
     }
 
     private fun voiceValue(): Value {
@@ -342,6 +368,11 @@ class WidgetServices(
                 "voice" to (session.voice?.let(::Str) ?: Null),
                 "rate" to Num(session.rate.toDouble()),
                 "sendAfter" to Num(session.sendAfter.toDouble()),
+                "ttsReady" to bool(runtime.speaker.ready),
+                "ttsLocale" to Str(runtime.speaker.locale.toLanguageTag()),
+                "ttsProblem" to (runtime.speaker.problem?.let(::Str) ?: Null),
+                "languages" to Lst(voiceLanguages.map(::Str)),
+                "voices" to Lst(voiceOptions),
             ),
         )
     }
@@ -709,9 +740,15 @@ class WidgetServices(
                 }
                 "settings" -> {
                     val rate = (args.getOrNull(3) as? Num)?.v?.toFloat() ?: session.rate
-                    session.useVoice(args.getOrNull(1).textOrNull(), args.getOrNull(2).textOrNull(), rate)
+                    val language = args.getOrNull(1).textOrNull()
+                    session.useVoice(language, args.getOrNull(2).textOrNull(), rate)
+                    refreshVoiceOptions(language)
                 }
                 "sendAfter" -> (value as? Num)?.v?.toLong()?.let(session::useSendAfter)
+                "login" -> session.agent?.let { agent ->
+                    session.loggingIn()
+                    runtime.terminal(agent.command, agent.name, agent)
+                }
             }
             return
         }
