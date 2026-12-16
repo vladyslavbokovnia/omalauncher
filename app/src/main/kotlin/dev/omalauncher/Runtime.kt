@@ -145,7 +145,9 @@ class Runtime(
 
     internal val shaderGuard by lazy { ShaderGuard.of(context) }
 
-    val dictation = Dictation(context)
+    val speaker = Speaker(context)
+
+    val dictation = Dictation(context) { speaker.locale }
 
     val location = PhoneLocation(context)
 
@@ -162,8 +164,6 @@ class Runtime(
     val computerLink: ComputerLink by lazy { ComputerLink(context, proot, widgets, themes, scope, { deviceSync.devices.isNotEmpty() }).also { it.onPauseChanged = { deviceSync.pauseChanged() } } }
 
     val deviceSync: DeviceSync by lazy { DeviceSync(context, proot, { computerLink.phoneId }, { computerLink.paused }, scope) }
-
-    val speaker = Speaker(context)
 
     private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker) }
     val voice by voiceSession
