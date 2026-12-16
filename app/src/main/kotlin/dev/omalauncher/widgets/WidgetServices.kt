@@ -328,6 +328,7 @@ class WidgetServices(
             mapOf(
                 "available" to bool(session.canTalk),
                 "agent" to (session.agent?.let(::voiceAgent) ?: Null),
+                "installing" to (session.installing?.let(::voiceAgent) ?: Null),
                 "agents" to Lst(session.voiceAgents.map(::voiceAgent)),
                 "catalog" to Lst(session.linked.map(::voiceAgent)),
                 "phase" to Str(session.phase.name.lowercase()),
