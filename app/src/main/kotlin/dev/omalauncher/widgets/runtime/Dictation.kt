@@ -23,6 +23,7 @@ import java.util.Locale
 class Dictation(
     private val context: Context,
     wanted: () -> Locale = { Locale.getDefault() },
+    quietStop: () -> Long? = { null },
 ) {
     private val speech = Speech(context, wanted)
 
@@ -89,7 +90,7 @@ class Dictation(
     private fun listen(owner: Any) {
         this.owner = owner
         final = ""
-        speech.start(hold = true) { heard -> if (this.owner === owner) final = heard }
+        speech.start(hold = true, quietStop = quietStop(), waitStop = 30_000L) { heard -> if (this.owner === owner) final = heard }
     }
 
     private fun denied(owner: Any) {
