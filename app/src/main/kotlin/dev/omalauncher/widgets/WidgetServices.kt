@@ -40,6 +40,9 @@ import dev.omalauncher.system.postNotification
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.Agent
 import dev.omalauncher.voice.VoiceSession
+import dev.omalauncher.voice.ModelFiles
+import dev.omalauncher.voice.ParakeetModel
+import dev.omalauncher.voice.SupertonicModel
 import dev.omalauncher.linux.LinuxState
 import dev.omalauncher.linux.agentInvocation
 import dev.omalauncher.linux.GuestShell
@@ -322,6 +325,22 @@ class WidgetServices(
         }
     }
 
+    private fun modelValue(files: ModelFiles, supports: Boolean): Value =
+        Obj(
+            mapOf(
+                "downloaded" to bool(files.downloaded(context)),
+                "on" to bool(files.on(context)),
+                "used" to bool(files.used(context)),
+                "supports" to bool(supports),
+                "downloading" to bool(files.downloading),
+                "checking" to bool(files.checking),
+                "done" to Num(files.done.toDouble()),
+                "size" to Num(files.size.toDouble()),
+                "changes" to Num(files.changes.toDouble()),
+                "error" to (files.error?.let(::Str) ?: Null),
+            ),
+        )
+
     private fun voiceValue(): Value {
         val session = runtime.voice
         return Obj(
@@ -329,6 +348,15 @@ class WidgetServices(
                 "available" to bool(session.canTalk),
                 "agent" to (session.agent?.let(::voiceAgent) ?: Null),
                 "installing" to (session.installing?.let(::voiceAgent) ?: Null),
+                "recognition" to modelValue(ParakeetModel.files, ParakeetModel.speaks(runtime.speaker.locale)),
+                "reading" to modelValue(SupertonicModel.files, SupertonicModel.speaks(runtime.speaker.locale.language)),
+                "supertonic" to bool(SupertonicModel.used(context, runtime.speaker.locale.language)),
+                "supertonicVoices" to Lst((0 until SupertonicModel.VOICES).map { sid ->
+                    Obj(mapOf(
+                        "name" to Str(SupertonicModel.voiceName(sid)),
+                        "label" to Str(if (sid < SupertonicModel.FEMALE) "female ${sid + 1}" else "male ${sid - SupertonicModel.FEMALE + 1}"),
+                    ))
+                }),
                 "agents" to Lst(session.voiceAgents.map(::voiceAgent)),
                 "catalog" to Lst(session.linked.map(::voiceAgent)),
                 "phase" to Str(session.phase.name.lowercase()),
@@ -747,6 +775,20 @@ class WidgetServices(
                     refreshVoiceOptions(language)
                 }
                 "sendAfter" -> (value as? Num)?.v?.toLong()?.let(session::useSendAfter)
+                "model" -> {
+                    val model = when (value.textOrNull()) {
+                        "recognition" -> ParakeetModel.files
+                        "reading" -> SupertonicModel.files
+                        else -> return
+                    }
+                    when (args.getOrNull(2).textOrNull()) {
+                        "download" -> model.download(context)
+                        "cancel" -> model.cancel()
+                        "delete" -> model.delete(context)
+                        "enable" -> model.setOn(context, true)
+                        "disable" -> model.setOn(context, false)
+                    }
+                }
                 "login" -> session.agent?.let { agent ->
                     session.loggingIn()
                     runtime.terminal(agent.command, agent.name, agent)
