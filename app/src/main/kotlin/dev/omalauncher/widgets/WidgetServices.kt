@@ -37,6 +37,7 @@ import dev.omalauncher.R
 import dev.omalauncher.system.postNotification
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.Agent
+import dev.omalauncher.voice.VoiceSession
 import dev.omalauncher.linux.LinuxState
 import dev.omalauncher.linux.agentInvocation
 import dev.omalauncher.linux.GuestShell
@@ -126,6 +127,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.launch
@@ -234,6 +237,7 @@ class WidgetServices(
             "drawer" -> drawer()
             "strip" -> strip()
             "modifiers" -> modifiers()
+            "voice" -> voiceValue()
             else -> throw WidgetError("unknown android source $name")
         }
 
@@ -261,6 +265,7 @@ class WidgetServices(
             "recent" -> snapshotFlow { recent() }
             "strip" -> snapshotFlow { strip() }
             "modifiers" -> snapshotFlow { modifiers() }
+            "voice" -> snapshotFlow { voiceValue() }.onStart { runtime.voice.opened() }.onCompletion { runtime.voice.closed() }
             "drawer" -> runtime.bootstrap.state.map(::linuxWord).distinctUntilChanged().flatMapLatest { snapshotFlow { drawer() } }
                 .conflate()
                 .transform {
@@ -276,6 +281,70 @@ class WidgetServices(
                 }.distinctUntilChanged()
             else -> null
         }
+
+    private fun voiceAgent(a: Agent): Value {
+        val key = "l:agent-${a.bin}"
+        return Obj(
+            mapOf(
+                "bin" to Str(a.bin),
+                "name" to Str(a.name),
+                "description" to Str(context.getString(a.description)),
+                "command" to Str(a.command),
+                "key" to Str(key),
+                "icon" to Str("icon:$key"),
+            ),
+        )
+    }
+
+    private fun voiceValue(): Value {
+        val session = runtime.voice
+        return Obj(
+            mapOf(
+                "available" to bool(session.canTalk),
+                "agent" to (session.agent?.let(::voiceAgent) ?: Null),
+                "agents" to Lst(session.voiceAgents.map(::voiceAgent)),
+                "catalog" to Lst(session.linked.map(::voiceAgent)),
+                "phase" to Str(session.phase.name.lowercase()),
+                "busy" to bool(session.busy),
+                "reply" to Str(session.reply),
+                "transcript" to Lst(session.transcript.map { Obj(mapOf("who" to Str(it.who), "text" to Str(it.text))) }),
+                "steps" to Lst(session.steps.map(::Str)),
+                "approvals" to Lst(
+                    session.approvals.map { approval ->
+                        Obj(
+                            mapOf(
+                                "id" to Str(approval.id),
+                                "label" to Str(approval.label),
+                                "said" to Str(approval.said),
+                                "detail" to Str(approval.detail),
+                                "key" to Str(approval.key),
+                                "choices" to (approval.choices?.let { Lst(it.map(::Str)) } ?: Null),
+                            ),
+                        )
+                    },
+                ),
+                "attachments" to Lst(
+                    session.attached.map { attachment ->
+                        when (attachment) {
+                            is VoiceSession.Attachment.Picture ->
+                                Obj(mapOf("kind" to Str("picture"), "path" to Str(attachment.file.path), "guestPath" to Str(attachment.guestPath)))
+                            is VoiceSession.Attachment.Pasted -> Obj(mapOf("kind" to Str("text"), "text" to Str(attachment.text)))
+                        }
+                    },
+                ),
+                "attaching" to Num(session.attaching.toDouble()),
+                "notice" to (session.notice?.let(::Str) ?: Null),
+                "needsLogin" to bool(session.needsLogin),
+                "canResume" to bool(session.canResume),
+                "typing" to bool(session.typing),
+                "approveAll" to bool(session.approveAll),
+                "language" to (session.language?.let(::Str) ?: Null),
+                "voice" to (session.voice?.let(::Str) ?: Null),
+                "rate" to Num(session.rate.toDouble()),
+                "sendAfter" to Num(session.sendAfter.toDouble()),
+            ),
+        )
+    }
 
     override fun androidImage(src: String) = media.art(src)
 
@@ -595,6 +664,57 @@ class WidgetServices(
         if (args.firstOrNull() == Null) return
         val arg = args.firstOrNull()?.toString().orEmpty()
         if (name == "run") return run(arg) { done() }
+        if (name == "voice") {
+            val session = runtime.voice
+            val value = args.getOrNull(1) ?: Null
+            when (arg) {
+                "ask" -> {
+                    session.wake()
+                    session.ask(value.textOrNull().orEmpty())
+                }
+                "switch", "install" -> {
+                    session.wake()
+                    val bin = value.textOrNull() ?: return
+                    val to = session.linked.firstOrNull { it.bin == bin } ?: return
+                    if (to in session.voiceAgents) session.switchTo(to) else session.install(to)
+                }
+                "stop" -> session.stop()
+                "hush" -> session.hush()
+                "type" -> session.type(value.toString().toBoolean())
+                "allowAll" -> session.approveEverything(value.toString().toBoolean())
+                "approve" -> {
+                    val id = value.textOrNull() ?: return
+                    session.answer(id, args.getOrNull(2).toString().toBoolean(), always = args.getOrNull(3).toString().toBoolean())
+                }
+                "reply" -> {
+                    val id = value.textOrNull() ?: return
+                    session.reply(id, args.getOrNull(2).textOrNull())
+                }
+                "resume" -> {
+                    session.wake()
+                    session.resume()
+                }
+                "new" -> session.startOver()
+                "attachText" -> session.attachText(value.textOrNull().orEmpty())
+                "detach" -> value.toString().toIntOrNull()?.let { session.attached.getOrNull(it) }?.let(session::detach)
+                "pickImage" -> {
+                    val picked = PickActivity.picked()
+                    val intent =
+                        Intent(context, PickActivity::class.java)
+                            .putExtra(PickActivity.EXTRA_PHOTOS, PickActivity.PHOTO)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    if (runCatching { context.startActivity(intent) }.isSuccess) {
+                        scope.launch { picked.await().firstOrNull()?.let(session::attachPicture) }
+                    }
+                }
+                "settings" -> {
+                    val rate = (args.getOrNull(3) as? Num)?.v?.toFloat() ?: session.rate
+                    session.useVoice(args.getOrNull(1).textOrNull(), args.getOrNull(2).textOrNull(), rate)
+                }
+                "sendAfter" -> (value as? Num)?.v?.toLong()?.let(session::useSendAfter)
+            }
+            return
+        }
         when (name) {
             "pressKey" -> return KeyNames.combo(arg)?.let { runtime.keyboard.flush(); runtime.keyboard.press(it) } ?: Unit
             "typeText" -> return runtime.keyboard.run { flush(); type(arg) }
