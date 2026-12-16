@@ -1,38 +1,184 @@
 panel "voice" {
-  meta { owl: 19 }
-  keyboard: false
+  meta { owl: 34 }
+  keyboard: true
   opacity: 0.97
 
+  source v = android.voice
   source said = android.speech
-  state last = "" persist
+  state draft = ""
+  state language = ""
+  state ttsVoice = ""
+  state rate = 1.0
+  state picking = false
+  state tuning = false
 
   on said.final {
-    if value { last = value }
+    if value { voice("ask", value) }
   }
 
   Column {
-    gap: 16
-    padding: 24
+    gap: 12
+    padding: 18
+
     Row {
       align: center
-      gap: 12
-      padding: [14, 12]
+      gap: 10
+      Text {
+        text: v.agent == null ? "Voice" : v.agent.name
+        style: title
+        color: accent
+        onTap: picking = true
+      }
+      Spacer {}
+      Text { text: v.phase; style: small; color: v.busy ? accent : muted }
+      Text { text: "⌄"; color: accent; onTap: picking = true }
+    }
+
+    if picking {
+      Popup {
+        visible: true
+        position: below
+        onDismiss: picking = false
+        width: 260
+        for a in v.catalog key a.bin {
+          Row {
+            fill: width
+            gap: 8
+            padding: [10, 8]
+            onTap: { voice("switch", a.bin); picking = false }
+            Image { src: a.icon; size: 24 }
+            Column {
+              gap: 0
+              Text { text: a.name }
+              Text { text: a.bin; style: small; color: muted }
+            }
+          }
+        }
+      }
+    }
+
+    Row {
+      gap: 10
+      padding: [10, 12]
       border: 1
       borderColor: said.listening ? accent : border
       onTap: speech("toggle")
       Text { text: said.listening ? "⏹" : "🎤"; color: said.listening ? accent : foreground }
-      Text { text: said.listening ? "listening… tap to stop" : "tap to speak"; color: said.listening ? accent : muted }
+      Text {
+        weight: 1
+        text: said.listening ? (said.text == "" ? "listening…" : said.text) : "tap to dictate; recognized text is sent to Voice"
+        color: said.listening ? accent : muted
+      }
     }
-    Text {
-      text: said.listening ? said.text : last
-      color: said.listening ? accent : foreground
+
+    if said.error { Text { text: said.error; style: small; color: red } }
+    if v.notice != null { Text { text: v.notice; style: small; color: red } }
+
+    Column {
+      scroll: true
+      gap: 8
+      height: 240
+      for e in v.transcript key (e.who + e.text) {
+        Column {
+          gap: 2
+          Text { text: e.who; style: small; color: muted }
+          Text { text: e.text; color: e.who == "agent" ? foreground : muted }
+        }
+      }
+      if v.reply != "" {
+        Text { text: v.reply; color: accent }
+      }
     }
+
+    if v.busy {
+      Row {
+        align: center
+        gap: 8
+        Text { text: v.steps[len(v.steps) - 1] ?? "working…"; style: small; color: muted; weight: 1 }
+        Text { text: "stop"; color: red; onTap: voice("stop") }
+      }
+    }
+
+    for a in v.approvals key a.id {
+      Column {
+        gap: 8
+        padding: 12
+        border: 1
+        borderColor: yellow
+        Text { text: a.label; color: yellow }
+        if a.detail != "" { Text { text: a.detail; style: small; color: muted } }
+        if a.choices != null {
+          for choice in a.choices key choice {
+            Text { text: choice; color: accent; onTap: voice("reply", a.id, choice) }
+          }
+          Text { text: "skip"; color: muted; onTap: voice("reply", a.id, null) }
+        } else {
+          Row {
+            gap: 16
+            Text { text: "allow"; color: green; onTap: voice("approve", a.id, true) }
+            Text { text: "always"; color: accent; onTap: voice("approve", a.id, true, true) }
+            Text { text: "deny"; color: red; onTap: voice("approve", a.id, false) }
+          }
+        }
+      }
+    }
+
+    for a, i in v.attachments key i {
+      Row {
+        gap: 8
+        Text { text: a.kind == "picture" ? "image attached" : a.text; color: muted }
+        Text { text: "×"; color: red; onTap: voice("detach", i) }
+      }
+    }
+
     Row {
-      gap: 18
-      Text { text: "ask"; color: accent; onTap: { if last != "" { ask(last); close() } } }
-      Text { text: "copy"; color: accent; onTap: { if last != "" { copy(last) } } }
-      Text { text: "clear"; color: muted; onTap: last = "" }
+      gap: 8
+      Input {
+        weight: 1
+        text: draft
+        lines: 2
+        placeholder: "message Voice…"
+        onChange: draft = value
+        onSubmit: { if draft != "" { voice("ask", draft); draft = "" } }
+      }
+      Text { text: "send"; color: accent; onTap: { if draft != "" { voice("ask", draft); draft = "" } } }
     }
-    if said.error { Text { text: said.error; style: small; color: muted } }
+
+    Row {
+      gap: 16
+      Text { text: "photo"; color: accent; onTap: voice("pickImage") }
+      Text { text: v.typing ? "typing on" : "typing off"; color: v.typing ? accent : muted; onTap: voice("type", !v.typing) }
+      Text { text: v.approveAll ? "allow all: on" : "allow all: off"; color: v.approveAll ? yellow : muted; onTap: voice("allowAll", !v.approveAll) }
+      Text { text: "new"; color: muted; onTap: voice("new") }
+      if v.canResume { Text { text: "resume"; color: accent; onTap: voice("resume") } }
+    }
+
+    Row {
+      gap: 10
+      Text { text: tuning ? "hide settings" : "voice settings"; color: accent; onTap: tuning = !tuning }
+    }
+
+    if tuning {
+      Input { text: language; placeholder: "language (empty = system)"; onChange: language = value }
+      Input { text: ttsVoice; placeholder: "TTS voice name (optional)"; onChange: ttsVoice = value }
+      Row {
+        align: center
+        Text { text: "speed ${rate}×"; color: muted }
+        Slider { value: rate; min: 0.5; max: 2; step: 0.1; weight: 1; onChange: rate = value }
+      }
+      Row {
+        gap: 12
+        Text {
+          text: "apply"
+          color: accent
+          onTap: voice("settings", language == "" ? null : language, ttsVoice == "" ? null : ttsVoice, rate)
+        }
+        Text { text: "send after 5s"; color: muted; onTap: voice("sendAfter", 5000) }
+        Text { text: "send after 10s"; color: muted; onTap: voice("sendAfter", 10000) }
+        Text { text: "off"; color: muted; onTap: voice("sendAfter", 0) }
+      }
+    }
+
+    if v.attaching > 0 { Text { text: "adding attachment…"; style: small; color: muted } }
   }
 }
