@@ -704,7 +704,7 @@ class WidgetServices(
                             .putExtra(PickActivity.EXTRA_PHOTOS, PickActivity.PHOTO)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     if (runCatching { context.startActivity(intent) }.isSuccess) {
-                        scope.launch { picked.await().firstOrNull()?.let(session::attachPicture) }
+                        scope.launch { picked.await().firstOrNull()?.let { uri -> session.attachPicture(uri) } }
                     }
                 }
                 "settings" -> {
