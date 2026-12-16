@@ -325,12 +325,12 @@ class WidgetServices(
         }
     }
 
-    private fun modelValue(files: ModelFiles, supports: Boolean): Value =
+    private fun modelValue(files: ModelFiles, supports: Boolean, used: Boolean): Value =
         Obj(
             mapOf(
                 "downloaded" to bool(files.downloaded(context)),
                 "on" to bool(files.on(context)),
-                "used" to bool(files.used(context)),
+                "used" to bool(used),
                 "supports" to bool(supports),
                 "downloading" to bool(files.downloading),
                 "checking" to bool(files.checking),
@@ -348,8 +348,8 @@ class WidgetServices(
                 "available" to bool(session.canTalk),
                 "agent" to (session.agent?.let(::voiceAgent) ?: Null),
                 "installing" to (session.installing?.let(::voiceAgent) ?: Null),
-                "recognition" to modelValue(ParakeetModel.files, ParakeetModel.speaks(runtime.speaker.locale)),
-                "reading" to modelValue(SupertonicModel.files, SupertonicModel.speaks(runtime.speaker.locale.language)),
+                "recognition" to modelValue(ParakeetModel.files, ParakeetModel.speaks(runtime.speaker.locale), ParakeetModel.used(context, runtime.speaker.locale)),
+                "reading" to modelValue(SupertonicModel.files, SupertonicModel.speaks(runtime.speaker.locale.language), SupertonicModel.used(context, runtime.speaker.locale.language)),
                 "supertonic" to bool(SupertonicModel.used(context, runtime.speaker.locale.language)),
                 "supertonicVoices" to Lst((0 until SupertonicModel.VOICES).map { sid ->
                     Obj(mapOf(
