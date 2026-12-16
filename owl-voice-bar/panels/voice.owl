@@ -178,11 +178,21 @@ panel "voice" {
         }
       }
       Text { text: "voices for ${v.ttsLocale}"; style: small; color: muted }
-      for item in v.voices key item.name {
-        Text {
-          text: item.name + (item.online ? " · online" : "")
-          color: ttsVoice == item.name ? accent : foreground
-          onTap: { ttsVoice = item.name; voice("settings", language == "" ? item.language : language, item.name, rate) }
+      if v.supertonic {
+        for item in v.supertonicVoices key item.name {
+          Text {
+            text: item.label
+            color: ttsVoice == item.name ? accent : foreground
+            onTap: { ttsVoice = item.name; voice("settings", language == "" ? null : language, item.name, rate) }
+          }
+        }
+      } else {
+        for item in v.voices key item.name {
+          Text {
+            text: item.name + (item.online ? " · online" : "")
+            color: ttsVoice == item.name ? accent : foreground
+            onTap: { ttsVoice = item.name; voice("settings", language == "" ? item.language : language, item.name, rate) }
+          }
         }
       }
       Text {
@@ -191,6 +201,34 @@ panel "voice" {
         onTap: { ttsVoice = ""; voice("settings", language == "" ? null : language, null, rate) }
       }
       if v.ttsProblem != null { Text { text: v.ttsProblem; style: small; color: red } }
+      Text { text: "speech recognition model · Parakeet"; style: small; color: muted }
+      if !v.recognition.supports { Text { text: "not available for this language"; style: small; color: muted } }
+      if v.recognition.downloading {
+        Text { text: fmtBytes(v.recognition.done) + " / " + fmtBytes(v.recognition.size); style: small; color: muted }
+        Text { text: v.recognition.checking ? "checking files…" : "downloading…"; style: small; color: muted }
+        Text { text: "cancel"; color: red; onTap: voice("model", "recognition", "cancel") }
+      } else if v.recognition.downloaded {
+        Text { text: v.recognition.on ? "on-device recognition: on" : "on-device recognition: off"; color: accent; onTap: voice("model", "recognition", v.recognition.on ? "disable" : "enable") }
+        Text { text: "delete recognition model"; style: small; color: muted; onTap: voice("model", "recognition", "delete") }
+      } else {
+        Text { text: "download Parakeet · " + fmtBytes(v.recognition.size); color: accent; onTap: voice("model", "recognition", "download") }
+      }
+      if v.recognition.error != null { Text { text: v.recognition.error; style: small; color: red } }
+
+      Text { text: "speech reading model · Supertonic"; style: small; color: muted }
+      if !v.reading.supports { Text { text: "not available for this language"; style: small; color: muted } }
+      if v.reading.downloading {
+        Text { text: fmtBytes(v.reading.done) + " / " + fmtBytes(v.reading.size); style: small; color: muted }
+        Text { text: v.reading.checking ? "checking files…" : "downloading…"; style: small; color: muted }
+        Text { text: "cancel"; color: red; onTap: voice("model", "reading", "cancel") }
+      } else if v.reading.downloaded {
+        Text { text: v.reading.on ? "Supertonic reading: on" : "Supertonic reading: off"; color: accent; onTap: voice("model", "reading", v.reading.on ? "disable" : "enable") }
+        Text { text: "delete reading model"; style: small; color: muted; onTap: voice("model", "reading", "delete") }
+      } else {
+        Text { text: "download Supertonic · " + fmtBytes(v.reading.size); color: accent; onTap: voice("model", "reading", "download") }
+      }
+      if v.reading.error != null { Text { text: v.reading.error; style: small; color: red } }
+
       Row {
         align: center
         Text { text: "speed ${rate}×"; color: muted }
