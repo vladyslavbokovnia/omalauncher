@@ -23,7 +23,7 @@ import java.util.Locale
 class Dictation(
     private val context: Context,
     wanted: () -> Locale = { Locale.getDefault() },
-    quietStop: () -> Long? = { null },
+    private val quietStop: () -> Long? = { null },
 ) {
     private val speech = Speech(context, wanted)
 
