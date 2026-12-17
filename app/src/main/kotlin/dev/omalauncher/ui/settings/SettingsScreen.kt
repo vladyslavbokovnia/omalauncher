@@ -269,8 +269,13 @@ private fun UpdatesBox(
         markets.forEach { it.refreshIfStale() }
     }
     val linuxPending = linux && (updates.pending?.count ?: 0) > 0
-    val pending = markets.flatMap { m -> m.updates.map { m to it } }
-    val (held, ready) = pending.partition { (m, e) -> m.edited(e) }
+    val marketUpdates by produceState(MarketUpdates(emptyList(), emptyList()), markets) {
+        snapshotFlow { markets.map { it.entries to it.installed.toMap() } to engine.specs.toList() }.collectLatest {
+            value = withContext(Dispatchers.IO) { marketUpdates(markets) }
+        }
+    }
+    val (held, ready) = marketUpdates
+    val pending = held + ready
     val busy = updates.job is JobState.Working || updates.checking || engine.updating || markets.any { it.loading } || launcher.checking || launcher.downloading
     val widgets = pending.isNotEmpty() || engine.updating || engine.updateError != null
     val launcherShown = launcher.sectionVisible
