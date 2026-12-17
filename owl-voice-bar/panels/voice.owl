@@ -7,11 +7,15 @@ panel "voice" {
   source said = android.speech
   state draft = ""
   state clip = ""
-  state language = ""
-  state ttsVoice = ""
-  state rate = 1.0
+  state language = v.language ?? ""
+  state ttsVoice = v.voice ?? ""
+  state rate = v.rate
   state picking = false
   state tuning = false
+
+  on v.language { language = value ?? "" }
+  on v.voice { ttsVoice = value ?? "" }
+  on v.rate { rate = value }
 
   on said.final {
     if value { voice("ask", value) }
@@ -241,10 +245,10 @@ panel "voice" {
           color: accent
           onTap: voice("settings", language == "" ? null : language, ttsVoice == "" ? null : ttsVoice, rate)
         }
-        Text { text: "send after 1s"; color: muted; onTap: voice("sendAfter", 1000) }
-        Text { text: "send after 2s"; color: muted; onTap: voice("sendAfter", 2000) }
-        Text { text: "send after 4s"; color: muted; onTap: voice("sendAfter", 4000) }
-        Text { text: "off"; color: muted; onTap: voice("sendAfter", 0) }
+        Text { text: "send after 1s"; color: v.sendAfter == 1000 ? accent : muted; onTap: voice("sendAfter", 1000) }
+        Text { text: "send after 2s"; color: v.sendAfter == 2000 ? accent : muted; onTap: voice("sendAfter", 2000) }
+        Text { text: "send after 4s"; color: v.sendAfter == 4000 ? accent : muted; onTap: voice("sendAfter", 4000) }
+        Text { text: "off"; color: v.sendAfter == 0 ? accent : muted; onTap: voice("sendAfter", 0) }
       }
     }
 
