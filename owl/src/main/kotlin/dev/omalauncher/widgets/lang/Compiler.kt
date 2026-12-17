@@ -1008,7 +1008,7 @@ class Compiler private constructor(
         watched = if (d.kind == "on") androidSource(d.expr, root) else null
         val action =
             try {
-                handler(Handler(d.kind, d.stmts, d.pos), root, TRIGGER_PARAMS[d.kind].orEmpty())
+                handler(Handler(d.kind, d.stmts, d.pos), root, TRIGGER_PARAMS[d.kind].orEmpty(), byDictation = dictation)
             } finally {
                 watched = null
             }
@@ -1308,20 +1308,25 @@ class Compiler private constructor(
     ): Ev = enumOrNull(p.name, p.value)?.also { if (p.name == "radius") since(RADIUS_SCREEN, p.pos) } ?: ex(p.value, scope)
 
     private var handlerName: String? = null
+    private var byDictation = false
 
     private fun handler(
         h: Handler,
         scope: Scope,
         params: List<String> = HANDLER_PARAMS[h.name].orEmpty(),
+        byDictation: Boolean = false,
     ): Action {
         val inner = Scope(scope, params)
         val outer = handlerName
+        val outerDictation = this.byDictation
         handlerName = h.name
+        this.byDictation = byDictation
         val run =
             try {
                 chancy { block(h.stmts, inner) }
             } finally {
                 handlerName = outer
+                this.byDictation = outerDictation
             }
         return Action(params) { env, values ->
             val e = if (params.isEmpty()) env else env.child(*Array(params.size) { values.getOrElse(it) { Null } })
@@ -1457,7 +1462,7 @@ class Compiler private constructor(
                     }
                 }
                 if (call.name == "voice") {
-                    if (handlerName !in setOf("onTap", "onLongPress", "onSubmit") && !(handlerName == "on said.final" && c == "ask")) {
+                    if (handlerName !in setOf("onTap", "onLongPress", "onSubmit") && !(byDictation && c == "ask")) {
                         fail("voice(...) controls the live Voice session, so it works only in onTap, onLongPress or onSubmit", call.pos)
                     }
                     if (c == "pickImage" && handlerName != "onTap") {
