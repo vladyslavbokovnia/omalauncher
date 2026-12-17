@@ -362,7 +362,21 @@ class WidgetServices(
                 "phase" to Str(session.phase.name.lowercase()),
                 "busy" to bool(session.busy),
                 "reply" to Str(session.reply),
-                "transcript" to Lst(session.transcript.map { Obj(mapOf("who" to Str(it.who), "text" to Str(it.text))) }),
+                "transcript" to Lst(
+                    session.transcript.map { entry ->
+                        val who = when (entry.who) {
+                            "you-image" -> "you"
+                            "image" -> "agent"
+                            else -> entry.who
+                        }
+                        val text = when (entry.who) {
+                            "you-image" -> "[image attached]"
+                            "image" -> "[image received]"
+                            else -> entry.text
+                        }
+                        Obj(mapOf("who" to Str(who), "text" to Str(text)))
+                    },
+                ),
                 "steps" to Lst(session.steps.map(::Str)),
                 "approvals" to Lst(
                     session.approvals.map { approval ->
@@ -381,8 +395,7 @@ class WidgetServices(
                 "attachments" to Lst(
                     session.attached.map { attachment ->
                         when (attachment) {
-                            is VoiceSession.Attachment.Picture ->
-                                Obj(mapOf("kind" to Str("picture"), "path" to Str(attachment.file.path), "guestPath" to Str(attachment.guestPath)))
+                            is VoiceSession.Attachment.Picture -> Obj(mapOf("kind" to Str("picture")))
                             is VoiceSession.Attachment.Pasted -> Obj(mapOf("kind" to Str("text"), "text" to Str(attachment.text)))
                         }
                     },
