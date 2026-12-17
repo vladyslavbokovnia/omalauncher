@@ -241,8 +241,9 @@ panel "voice" {
           color: accent
           onTap: voice("settings", language == "" ? null : language, ttsVoice == "" ? null : ttsVoice, rate)
         }
-        Text { text: "send after 5s"; color: muted; onTap: voice("sendAfter", 5000) }
-        Text { text: "send after 10s"; color: muted; onTap: voice("sendAfter", 10000) }
+        Text { text: "send after 1s"; color: muted; onTap: voice("sendAfter", 1000) }
+        Text { text: "send after 2s"; color: muted; onTap: voice("sendAfter", 2000) }
+        Text { text: "send after 4s"; color: muted; onTap: voice("sendAfter", 4000) }
         Text { text: "off"; color: muted; onTap: voice("sendAfter", 0) }
       }
     }
