@@ -146,7 +146,8 @@ internal val SINCE =
         listOf("pickImage", PICK_INTO_STATE).associateWith { 31 } +
         mapOf(STORE_ACTION to 32, WALLPAPER_FILE to 32) +
         listOf("speak", "speakStop").associateWith { 33 } +
-        listOf("android.acceleration", "android.environment", "android.compass", "android.steps", "steps", "android.motion.spin").associateWith { 33 }
+        listOf("android.acceleration", "android.environment", "android.compass", "android.steps", "steps", "android.motion.spin").associateWith { 33 } +
+        mapOf("android.voice" to 34, "voice" to 34)
 
 const val STORE_APP = "launcher:store"
 
@@ -270,7 +271,7 @@ val SPEECH_ANYWHERE = setOf("stop", "cancel")
 /** Asked for only from a tap, never a press or a trigger: the compiler and WidgetInstance both check. */
 val ASKS = setOf("location", "calendar", "airpods", "volume", "calls", "sms", "steps")
 
-internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "acceleration", "environment", "compass", "steps")
+internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "acceleration", "environment", "compass", "steps", "voice")
 
 internal class Words(
     val words: Set<String>,
@@ -345,6 +346,32 @@ internal val ACTION_WORDS =
         "appAction" to setOf("pin", "info", "uninstall", "remove", "edit", "voice", "share").let { Words(it, "appAction takes ${it.joinToString()} and an app's key") },
         "workApps" to setOf("pause", "resume", "toggle").let { Words(it, "workApps takes ${it.joinToString()}") },
         "speech" to setOf("start", "stop", "toggle", "cancel").let { Words(it, "speech takes ${it.joinToString()}; what's heard is in source x = android.speech") },
+        "voice" to
+            Words(
+                setOf("ask", "switch", "install", "stop", "hush", "type", "allowAll", "approve", "reply", "resume", "new", "attachText", "detach", "pickImage", "settings", "sendAfter", "login", "model"),
+                "voice takes ask, switch, install, stop, hush, type, allowAll, approve, reply, resume, new, attachText, detach, pickImage, settings, sendAfter, login or model",
+                forms =
+                    mapOf(
+                        "ask" to (2..2 to "voice(\"ask\", text)"),
+                        "switch" to (2..2 to "voice(\"switch\", agent)"),
+                        "install" to (2..2 to "voice(\"install\", agent)"),
+                        "stop" to (1..1 to "voice(\"stop\")"),
+                        "hush" to (1..1 to "voice(\"hush\")"),
+                        "type" to (2..2 to "voice(\"type\", on)"),
+                        "allowAll" to (2..2 to "voice(\"allowAll\", on)"),
+                        "approve" to (3..4 to "voice(\"approve\", id, allow[, always])"),
+                        "reply" to (3..3 to "voice(\"reply\", id, answer)"),
+                        "resume" to (1..1 to "voice(\"resume\")"),
+                        "new" to (1..1 to "voice(\"new\")"),
+                        "attachText" to (2..2 to "voice(\"attachText\", text)"),
+                        "detach" to (2..2 to "voice(\"detach\", index)"),
+                        "pickImage" to (1..1 to "voice(\"pickImage\")"),
+                        "settings" to (4..4 to "voice(\"settings\", language, voice, rate)"),
+                        "sendAfter" to (2..2 to "voice(\"sendAfter\", milliseconds)"),
+                        "login" to (1..1 to "voice(\"login\")"),
+                        "model" to (3..3 to "voice(\"model\", \"recognition\" or \"reading\", \"download\" / \"cancel\" / \"delete\" / \"enable\" / \"disable\")"),
+                    ),
+            ),
         "latch" to KeyNames.latches.toSet().let { Words(it, "latch takes ${it.joinToString()}, and optionally once, locked or off") },
         "location" to setOf("request").let { Words(it, "location takes request; where the phone is is in source x = android.location") },
         "steps" to setOf("request").let { Words(it, "steps takes request; the steps are in source x = android.steps") },
