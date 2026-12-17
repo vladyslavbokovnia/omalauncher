@@ -1463,7 +1463,7 @@ class Compiler private constructor(
                 }
                 if (call.name == "voice") {
                     if (handlerName !in setOf("onTap", "onLongPress", "onSubmit") && !(byDictation && c == "ask")) {
-                        fail("voice(...) controls the live Voice session, so it works only in onTap, onLongPress or onSubmit", call.pos)
+                        fail("voice(...) controls the live Voice session, so it works only in onTap, onLongPress, onSubmit or ask in on said.final", call.pos)
                     }
                     if (c == "pickImage" && handlerName != "onTap") {
                         fail("voice(\"pickImage\") opens Android's photo picker, so it works only in onTap", call.pos)
