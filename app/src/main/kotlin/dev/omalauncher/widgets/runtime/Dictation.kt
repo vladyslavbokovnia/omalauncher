@@ -17,12 +17,15 @@ import dev.omalauncher.widgets.lang.bool
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onCompletion
 import dev.omalauncher.system.hasPermission
+import java.util.Locale
 
 @MainThread
 class Dictation(
     private val context: Context,
+    wanted: () -> Locale = { Locale.getDefault() },
+    private val quietStop: () -> Long? = { null },
 ) {
-    private val speech = Speech(context)
+    private val speech = Speech(context, wanted)
 
     private var owner by mutableStateOf<Any?>(null)
 
@@ -87,7 +90,7 @@ class Dictation(
     private fun listen(owner: Any) {
         this.owner = owner
         final = ""
-        speech.start(hold = true) { heard -> if (this.owner === owner) final = heard }
+        speech.start(hold = true, quietStop = quietStop(), waitStop = 30_000L) { heard -> if (this.owner === owner) final = heard }
     }
 
     private fun denied(owner: Any) {
