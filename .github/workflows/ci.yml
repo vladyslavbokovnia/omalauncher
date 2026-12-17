@@ -90,13 +90,13 @@ jobs:
         run: ./gradlew :app:assembleFossRelease :app:lintFossDebug :app:lintPlayDebug
 
       - name: Prepare APK and checksum
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'pull_request'
+        if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/owl-voice-session-api-mainline')) || github.event_name == 'pull_request'
         run: |
           cp app/build/outputs/apk/foss/release/app-foss-release.apk omalauncher-${GITHUB_SHA::7}.apk
           sha256sum omalauncher-${GITHUB_SHA::7}.apk > SHA256SUMS
 
       - name: Upload the release APK
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'pull_request'
+        if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/owl-voice-session-api-mainline')) || github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
         with:
           name: omalauncher-${{ github.sha }}
