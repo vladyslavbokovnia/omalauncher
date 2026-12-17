@@ -18,11 +18,11 @@ mkdir -p ~/.config/omalauncher/widgets
 B=https://raw.githubusercontent.com/vladyslavbokovnia/omalauncher/main/owl-voice-bar
 curl -fsSL -o ~/.config/omalauncher/widgets/ai-bar-voice.owl $B/widgets/ai-bar-voice.owl
 curl -fsSL -o ~/.config/omalauncher/widgets/voice-input.owl $B/widgets/voice-input.owl
-curl -fsSL -o ~/.config/omalauncher/widgets/voice.owl https://raw.githubusercontent.com/vladyslavbokovnia/omalauncher/feature/owl-voice-session-api/owl-voice-bar/panels/voice.owl
+curl -fsSL -o ~/.config/omalauncher/widgets/voice.owl https://raw.githubusercontent.com/vladyslavbokovnia/omalauncher/feature/owl-voice-session-api-mainline/owl-voice-bar/panels/voice.owl
 curl -fsSL -o ~/.config/omalauncher/widgets/read-aloud.owl $B/widgets/read-aloud.owl
 ```
 
-Ссылку для установки через лаунчер (как у поделенных виджетов) даёт `python3 scripts/share-link.py widgets/ai-bar-voice.owl`. Панель выбирается в настройках › gestures (`double-tap = "voice.owl"`). Для неё сначала установи APK из ветки `feature/owl-voice-session-api`: исходная версия лаунчера не знает OWL API 34. После слияния PR ссылку на панель можно будет переключить на `main`.
+Ссылку для установки через лаунчер (как у поделенных виджетов) даёт `python3 scripts/share-link.py widgets/ai-bar-voice.owl`. Панель выбирается в настройках › gestures (`double-tap = "voice.owl"`). Для неё сначала установи APK из ветки `feature/owl-voice-session-api-mainline`: исходная версия лаунчера не знает OWL API 34. После слияния PR ссылку на панель можно будет переключить на `main`.
 
 ## Ограничения
 
