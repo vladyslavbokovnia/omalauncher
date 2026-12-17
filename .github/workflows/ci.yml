@@ -78,6 +78,9 @@ jobs:
       - name: Test
         run: ./gradlew :owl:test :app:testFossDebugUnitTest :owl:owlJar
 
+      - name: Check editable OWL voice widgets
+        run: java -jar owl/build/cli/owl.jar check owl-voice-bar/widgets/*.owl owl-voice-bar/panels/*.owl
+
       # The tests of the app's C again, built with AddressSanitizer and UndefinedBehaviorSanitizer (some seconds).
       - name: Test the C with sanitizers
         run: scripts/sanitize-c.sh
