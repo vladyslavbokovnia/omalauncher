@@ -89,6 +89,11 @@ import dev.omalauncher.ui.settings.SetupScreen
 import dev.omalauncher.ui.store.ShareWidgetScreen
 import dev.omalauncher.ui.store.SharedWidgetScreen
 import dev.omalauncher.graphics.drawWallpaper
+import dev.omalauncher.apps.AppHandlers
+import dev.omalauncher.apps.AppHit
+import dev.omalauncher.apps.open
+import dev.omalauncher.apps.opensAnimated
+import dev.omalauncher.apps.shortcutMenu
 
 @Composable
 fun LauncherRoot(
@@ -426,7 +431,7 @@ private fun Band(
 }
 
 @Composable
-private fun Modifier.placedWhile(shown: () -> Boolean): Modifier {
+internal fun Modifier.placedWhile(shown: () -> Boolean): Modifier {
     val kept = remember { arrayOfNulls<Constraints>(1) }
     return layout { measurable, constraints ->
         val show = shown()

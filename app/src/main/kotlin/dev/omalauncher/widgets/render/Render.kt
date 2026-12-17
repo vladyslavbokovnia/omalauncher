@@ -147,8 +147,6 @@ import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.frame
 import dev.omalauncher.ui.holdsKeys
 import dev.omalauncher.ui.keyActivated
-import dev.omalauncher.ui.home.TerminalView
-import dev.omalauncher.ui.BrowserView
 import dev.omalauncher.widgets.lang.Action
 import dev.omalauncher.widgets.lang.Builtins
 import dev.omalauncher.widgets.lang.Env
@@ -323,6 +321,8 @@ private fun FrameClock(
     covered: () -> Boolean,
 ) {
     LaunchedEffect(inst, covered) {
+        var rate = inst.frameRate()
+        launch { snapshotFlow { inst.frameRate() }.collect { rate = it } }
         var start = withFrameNanos { it }
         inst.startClock(start)
         var frame = 0L
@@ -335,16 +335,17 @@ private fun FrameClock(
                 inst.awaitTimeRead()
                 unread = 0
             }
-            if (inst.standsStill) {
+            if (rate == 0.0) {
                 inst.holdClock()
                 snapshotFlow { inst.standsStill }.first { !it }
+                rate = inst.frameRate()
                 val now = withFrameNanos { it }
                 start += now - last
                 due = now
                 last = now
                 inst.startClock(start)
             }
-            val tick = (1e9 / inst.frameRate()).toLong()
+            val tick = (1e9 / rate).toLong()
             withFrameNanos { now ->
                 if (due - now > tick) due = now
                 if (now < due - tick / 4) return@withFrameNanos
