@@ -756,9 +756,90 @@ class WidgetServices(
         args: List<Value>,
         done: () -> Unit,
     ) {
-        if (args.firstOrNull() == Null) return
+        if (args.firstOrNull() == Null) {
+            done()
+            return
+        }
         val arg = args.firstOrNull()?.toString().orEmpty()
         if (name == "run") return run(arg) { done() }
+        if (name == "voice") {
+            val session = runtime.voice
+            val value = args.getOrNull(1) ?: Null
+            when (arg) {
+                "ask" -> {
+                    session.wake()
+                    session.ask(value.textOrNull().orEmpty())
+                }
+                "switch", "install" -> {
+                    session.wake()
+                    value.textOrNull()?.let { bin ->
+                        session.linked.firstOrNull { it.bin == bin }?.let { to ->
+                            if (to in session.voiceAgents) session.switchTo(to) else session.install(to)
+                        }
+                    }
+                }
+                "stop" -> session.stop()
+                "hush" -> session.hush()
+                "type" -> session.type(value.toString().toBoolean())
+                "allowAll" -> session.approveEverything(value.toString().toBoolean())
+                "approve" -> {
+                    value.textOrNull()?.let { id ->
+                        session.answer(id, args.getOrNull(2).toString().toBoolean(), always = args.getOrNull(3).toString().toBoolean())
+                    }
+                }
+                "reply" -> {
+                    value.textOrNull()?.let { id ->
+                        session.reply(id, args.getOrNull(2).textOrNull())
+                    }
+                }
+                "resume" -> {
+                    session.wake()
+                    session.resume()
+                }
+                "new" -> session.startOver()
+                "attachText" -> session.attachText(value.textOrNull().orEmpty())
+                "detach" -> value.toString().toIntOrNull()?.let { session.attached.getOrNull(it) }?.let(session::detach)
+                "pickImage" -> {
+                    val picked = PickActivity.picked()
+                    val intent =
+                        Intent(context, PickActivity::class.java)
+                            .putExtra(PickActivity.EXTRA_PHOTOS, PickActivity.PHOTO)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    if (runCatching { context.startActivity(intent) }.isSuccess) {
+                        scope.launch { picked.await().firstOrNull()?.let { uri -> session.attachPicture(uri) } }
+                    }
+                }
+                "settings" -> {
+                    val rate = (args.getOrNull(3) as? Num)?.v?.toFloat() ?: session.rate
+                    val language = args.getOrNull(1).textOrNull()
+                    session.useVoice(language, args.getOrNull(2).textOrNull(), rate)
+                    refreshVoiceOptions(language)
+                }
+                "sendAfter" -> (value as? Num)?.v?.toLong()?.let(session::useSendAfter)
+                "model" -> {
+                    val model = when (value.textOrNull()) {
+                        "recognition" -> ParakeetModel.files
+                        "reading" -> SupertonicModel.files
+                        else -> null
+                    }
+                    if (model != null) {
+                        when (args.getOrNull(2).textOrNull()) {
+                            "download" -> model.download(context)
+                            "cancel" -> model.cancel()
+                            "delete" -> model.delete(context)
+                            "enable" -> model.setOn(context, true)
+                            "disable" -> model.setOn(context, false)
+                        }
+                    }
+                }
+                "login" -> session.agent?.let { agent ->
+                    session.loggingIn()
+                    runtime.terminal(agent.command, agent.name, agent)
+                }
+            }
+            done()
+            return
+        }
         when (name) {
             "pressKey" -> return KeyNames.combo(arg)?.let { runtime.keyboard.flush(); runtime.keyboard.press(it) } ?: Unit
             "typeText" -> return runtime.keyboard.run { flush(); type(arg) }
