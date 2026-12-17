@@ -13,7 +13,7 @@ class Compiler private constructor(
 
         const val MAX_SCREEN_NODES = 1000
 
-        const val LEVEL = 33
+        const val LEVEL = 34
         private const val MAX_ASSET_BYTES = 2 shl 20
 
         private const val MAX_PAGE = 1000
@@ -878,6 +878,7 @@ class Compiler private constructor(
                 if (e.name == "recent" || e.name == "strip") commands += "read the recently opened apps"
                 if (e.name == "drawer") commands += "read the launcher's apps (names and icons)"
                 if (e.name == "speech") commands += "listen through the microphone after a tap, and read what you say"
+                if (e.name == "voice") commands += "read the shared Voice conversation, selected agent, and queued attachments"
                 if (e.name == "location") commands += "read the phone's approximate location, once you allow it"
                 if (e.name == "calendar") commands += "read events in the phone's calendars, once you allow it"
                 if (e.name == "calls") commands += CALLS_COMMAND
@@ -1454,6 +1455,18 @@ class Compiler private constructor(
                         "action" -> commands += "press the buttons on notifications"
                         null -> if (call.args.size == 3) commands += "press the buttons on notifications, or reply to them as you with text built from widget values"
                     }
+                }
+                if (call.name == "voice") {
+                    if (handlerName !in setOf("onTap", "onLongPress", "onSubmit") && !(handlerName == "on said.final" && c == "ask")) {
+                        fail("voice(...) controls the live Voice session, so it works only in onTap, onLongPress or onSubmit", call.pos)
+                    }
+                    if (c == "pickImage" && handlerName != "onTap") {
+                        fail("voice(\"pickImage\") opens Android's photo picker, so it works only in onTap", call.pos)
+                    }
+                    commands += "control the live Voice session, send prompts to its selected agent, and approve its actions"
+                    if (c == "pickImage") commands += "attach a photo you pick on Android to the Voice conversation"
+                    if (c == "login") commands += "open the selected agent's login terminal"
+                    if (c == "model") commands += "download, enable, disable or delete on-device voice recognition and reading models"
                 }
                 if (call.name == "sound") webFile(call.args[0], scope, "sound")
                 if (call.name == "pressKey") {
