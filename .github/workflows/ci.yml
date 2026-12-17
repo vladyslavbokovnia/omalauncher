@@ -2,8 +2,9 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/owl-voice-session-api-mainline]
   pull_request:
+    types: [opened, reopened]
   workflow_dispatch:
 
 permissions:
