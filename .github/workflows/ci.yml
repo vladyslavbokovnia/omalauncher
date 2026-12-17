@@ -95,7 +95,7 @@ jobs:
           sha256sum omalauncher-${GITHUB_SHA::7}.apk > SHA256SUMS
 
       - name: Upload the release APK
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
         with:
           name: omalauncher-${{ github.sha }}
