@@ -735,21 +735,25 @@ class WidgetServices(
                 }
                 "switch", "install" -> {
                     session.wake()
-                    val bin = value.textOrNull() ?: return
-                    val to = session.linked.firstOrNull { it.bin == bin } ?: return
-                    if (to in session.voiceAgents) session.switchTo(to) else session.install(to)
+                    value.textOrNull()?.let { bin ->
+                        session.linked.firstOrNull { it.bin == bin }?.let { to ->
+                            if (to in session.voiceAgents) session.switchTo(to) else session.install(to)
+                        }
+                    }
                 }
                 "stop" -> session.stop()
                 "hush" -> session.hush()
                 "type" -> session.type(value.toString().toBoolean())
                 "allowAll" -> session.approveEverything(value.toString().toBoolean())
                 "approve" -> {
-                    val id = value.textOrNull() ?: return
-                    session.answer(id, args.getOrNull(2).toString().toBoolean(), always = args.getOrNull(3).toString().toBoolean())
+                    value.textOrNull()?.let { id ->
+                        session.answer(id, args.getOrNull(2).toString().toBoolean(), always = args.getOrNull(3).toString().toBoolean())
+                    }
                 }
                 "reply" -> {
-                    val id = value.textOrNull() ?: return
-                    session.reply(id, args.getOrNull(2).textOrNull())
+                    value.textOrNull()?.let { id ->
+                        session.reply(id, args.getOrNull(2).textOrNull())
+                    }
                 }
                 "resume" -> {
                     session.wake()
@@ -779,14 +783,16 @@ class WidgetServices(
                     val model = when (value.textOrNull()) {
                         "recognition" -> ParakeetModel.files
                         "reading" -> SupertonicModel.files
-                        else -> return
+                        else -> null
                     }
-                    when (args.getOrNull(2).textOrNull()) {
-                        "download" -> model.download(context)
-                        "cancel" -> model.cancel()
-                        "delete" -> model.delete(context)
-                        "enable" -> model.setOn(context, true)
-                        "disable" -> model.setOn(context, false)
+                    if (model != null) {
+                        when (args.getOrNull(2).textOrNull()) {
+                            "download" -> model.download(context)
+                            "cancel" -> model.cancel()
+                            "delete" -> model.delete(context)
+                            "enable" -> model.setOn(context, true)
+                            "disable" -> model.setOn(context, false)
+                        }
                     }
                 }
                 "login" -> session.agent?.let { agent ->
