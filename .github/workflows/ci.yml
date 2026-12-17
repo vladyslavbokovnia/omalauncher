@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main, feature/owl-voice-session-api]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
