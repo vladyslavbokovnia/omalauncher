@@ -158,7 +158,6 @@ class Runtime(
 
     val usbBridge by lazy { UsbBridge(context, scope) }
 
-    // Keep this argument order aligned with PhoneBridge: location, calendar, steps, sensors, folders, links, USB, scope.
     /** `omalauncher` in the guest; `phone` is its old name. */
     private val phoneBridge by lazy { PhoneBridge(context, proot, location, calendar, steps, { widgets.airpods }, { widgets.surroundings }, phoneFolders, { computerLink }, { deviceSync }, usbBridge, scope) }
 
