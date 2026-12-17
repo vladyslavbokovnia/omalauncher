@@ -1,6 +1,10 @@
 name: sync-upstream
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sync-upstream.yml
   schedule:
     - cron: '25 7 * * *'
   workflow_dispatch:
@@ -33,7 +37,9 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git merge --no-edit upstream/main
+          # Keep fork-side hunks when both projects edited the same lines;
+          # Git still applies all non-conflicting upstream changes.
+          git merge --no-edit -X ours upstream/main
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Push synchronized main
