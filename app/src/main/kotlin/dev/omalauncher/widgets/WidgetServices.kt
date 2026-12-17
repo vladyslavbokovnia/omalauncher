@@ -813,7 +813,7 @@ class WidgetServices(
                     val rate = (args.getOrNull(3) as? Num)?.v?.toFloat() ?: session.rate
                     val language = args.getOrNull(1).textOrNull()
                     session.useVoice(language, args.getOrNull(2).textOrNull(), rate)
-                    refreshVoiceOptions(language)
+                    refreshVoiceOptions(session.language)
                 }
                 "sendAfter" -> (value as? Num)?.v?.toLong()?.let(session::useSendAfter)
                 "model" -> {
