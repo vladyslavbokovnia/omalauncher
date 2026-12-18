@@ -18,7 +18,7 @@ panel "voice" {
   on v.rate { rate = value }
 
   on said.final {
-    if value { voice("ask", value) }
+    if value { draft = value }
   }
 
   Column {
@@ -72,7 +72,7 @@ panel "voice" {
       Text { text: said.listening ? "⏹" : "🎤"; color: said.listening ? accent : foreground }
       Text {
         weight: 1
-        text: said.listening ? (said.text == "" ? "listening…" : said.text) : "tap to dictate; recognized text is sent to Voice"
+        text: said.listening ? (said.text == "" ? "listening…" : said.text) : "tap to dictate; review the text, then send"
         color: said.listening ? accent : muted
       }
     }
