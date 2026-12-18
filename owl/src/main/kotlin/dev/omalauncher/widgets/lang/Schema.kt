@@ -391,7 +391,7 @@ internal val ACTION_WORDS =
             ),
     )
 
-internal val TILE = setOf("cols", "rows", "tileWidth", "tileHeight", "screenWidth", "screenHeight", "screenInset", "screenTop", "screenLeft", "screenRight", "screenRadius", "corners", "gapsIn", "gapsOut", "borderWidth", "tileOpacity", "tileFrost")
+internal val TILE = setOf("cols", "rows", "tileWidth", "tileHeight", "screenWidth", "screenHeight", "screenInset", "screenTop", "screenLeft", "screenRight", "screenRadius", "corners", "gapsIn", "gapsOut", "borderWidth", "tileOpacity", "tileFrost", "pixelIcons")
 
 internal val NUMBERS = setOf("int", "round", "floor", "ceil", "abs", "fixed", "len", "count", "sum", "min", "max", "clamp")
 
