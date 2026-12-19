@@ -221,7 +221,7 @@ class LangTest {
         )
         assertTrue(otherAction, otherAction.contains("voice(...) controls the live Voice session"))
         val picker = compileError(
-            """widget "voice" {
+            """app "voice" {
                 meta { owl: 34 }
                 Text { text: "photo"; onLongPress: voice("pickImage") }
             }""",
