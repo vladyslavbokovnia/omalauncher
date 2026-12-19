@@ -36,6 +36,8 @@ import dev.omalauncher.linux.LinuxDns
 import dev.omalauncher.linux.LinuxState
 import dev.omalauncher.linux.OpenBridge
 import dev.omalauncher.linux.PhoneBridge
+import dev.omalauncher.linux.ScreenCommands
+import dev.omalauncher.system.ScreenApps
 import dev.omalauncher.linux.ComputerLink
 import dev.omalauncher.linux.DeviceSync
 import dev.omalauncher.linux.Pacman
@@ -328,6 +330,7 @@ class Runtime(
     fun start() {
         if (started) return
         started = true
+        if (ScreenAgent.declared(context) && !ScreenAgent.enabled(context)) screenApps.forget()
         scope.launch {
             withContext(Dispatchers.IO) {
                 launcherFiles.sync()
