@@ -306,14 +306,18 @@ class VoiceSession(
         voice: String?,
         rate: Float,
     ) {
-        this.language = language
-        this.voice = voice
-        this.rate = rate
-        speaker.use(language, voice, rate)
+        val safeRate = rate.takeIf { it.isFinite() }?.coerceIn(0.5f, 2f) ?: DEFAULT_RATE
+        val safeLanguage = language?.takeIf { it.isNotBlank() }
+        val safeVoice = voice?.takeIf { it.isNotBlank() }
+        this.language = safeLanguage
+        this.voice = safeVoice
+        this.rate = safeRate
+        speaker.use(safeLanguage, safeVoice, safeRate)
         saveSettings()
     }
 
     fun useSendAfter(ms: Long) {
+        if (ms !in SEND_AFTER) return
         sendAfter = ms
         saveSettings()
     }

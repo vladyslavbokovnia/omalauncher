@@ -614,6 +614,7 @@ class WidgetInstance(
         if (name == "pickImages" && inTrigger) return report("pickImages() works in onTap, not in a trigger")
         if (name in ASKS && key == "request" && inTrigger) return report("$name(\"request\") works in onTap, not in a trigger")
         if (name == "speech" && inTrigger && key !in SPEECH_ANYWHERE) return report("speech(\"$key\") works in onTap, not in a trigger")
+        if (name == "voice" && inTrigger && !(byDictation && key == "ask")) return report("voice(...) controls the live Voice session, so it works only in a touch, submit or completed-dictation handler")
         if (name == "speech") return key?.let { services.speech(this, it) } ?: Unit
         if (name == "pressKey" && key != null && KeyNames.combo(key) == null) return report("pressKey(\"$key\") names no key; ${KeyNames.help}")
         if (name == "latch" && key != null && key !in KeyNames.latches) return report("latch(\"$key\"): latch takes ${KeyNames.latches.joinToString()}")

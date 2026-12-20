@@ -194,6 +194,40 @@ class LangTest {
         } catch (e: CompileError) {
             Source(src).format(e)
         }
+ 
+    @Test fun voiceAskIsAllowedOnlyFromCompletedDictationOrDirectInput() {
+        Compiler.compile(
+            """widget "voice" {
+                meta { owl: 34 }
+                source said = android.speech
+                on said.final { if value { voice("ask", value) } }
+                Text { text: "send"; onTap: voice("ask", "hello") }
+            }""",
+        )
+        val partial = compileError(
+            """widget "voice" {
+                meta { owl: 34 }
+                source said = android.speech
+                on said.text { voice("ask", value) }
+            }""",
+        )
+        assertTrue(partial, partial.contains("voice(...) controls the live Voice session"))
+        val otherAction = compileError(
+            """widget "voice" {
+                meta { owl: 34 }
+                source said = android.speech
+                on said.final { voice("stop") }
+            }""",
+        )
+        assertTrue(otherAction, otherAction.contains("voice(...) controls the live Voice session"))
+        val picker = compileError(
+            """app "voice" {
+                meta { owl: 34 }
+                Text { text: "photo"; onLongPress: voice("pickImage") }
+            }""",
+        )
+        assertTrue(picker, picker.contains("photo picker"))
+    }
 
     @Test fun formatWindowsAHugeLine() {
         val short = compileError("widget \"x\" { size: 2x2; let a = 1 @ }")

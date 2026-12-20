@@ -878,6 +878,7 @@ class Compiler private constructor(
                 if (e.name == "recent" || e.name == "strip") commands += "read the recently opened apps"
                 if (e.name == "drawer") commands += "read the launcher's apps (names and icons)"
                 if (e.name == "speech") commands += "listen through the microphone after a tap, and read what you say"
+                if (e.name == "voice") commands += "read the shared Voice conversation, selected agent, and queued attachments"
                 if (e.name == "location") commands += "read the phone's approximate location, once you allow it"
                 if (e.name == "calendar") commands += "read events in the phone's calendars, once you allow it"
                 if (e.name == "calls") commands += CALLS_COMMAND
@@ -1007,7 +1008,7 @@ class Compiler private constructor(
         watched = if (d.kind == "on") androidSource(d.expr, root) else null
         val action =
             try {
-                handler(Handler(d.kind, d.stmts, d.pos), root, TRIGGER_PARAMS[d.kind].orEmpty())
+                handler(Handler(d.kind, d.stmts, d.pos), root, TRIGGER_PARAMS[d.kind].orEmpty(), byDictation = dictation)
             } finally {
                 watched = null
             }
@@ -1307,20 +1308,25 @@ class Compiler private constructor(
     ): Ev = enumOrNull(p.name, p.value)?.also { if (p.name == "radius") since(RADIUS_SCREEN, p.pos) } ?: ex(p.value, scope)
 
     private var handlerName: String? = null
+    private var byDictation = false
 
     private fun handler(
         h: Handler,
         scope: Scope,
         params: List<String> = HANDLER_PARAMS[h.name].orEmpty(),
+        byDictation: Boolean = false,
     ): Action {
         val inner = Scope(scope, params)
         val outer = handlerName
+        val outerDictation = this.byDictation
         handlerName = h.name
+        this.byDictation = byDictation
         val run =
             try {
                 chancy { block(h.stmts, inner) }
             } finally {
                 handlerName = outer
+                this.byDictation = outerDictation
             }
         return Action(params) { env, values ->
             val e = if (params.isEmpty()) env else env.child(*Array(params.size) { values.getOrElse(it) { Null } })
@@ -1454,6 +1460,18 @@ class Compiler private constructor(
                         "action" -> commands += "press the buttons on notifications"
                         null -> if (call.args.size == 3) commands += "press the buttons on notifications, or reply to them as you with text built from widget values"
                     }
+                }
+                if (call.name == "voice") {
+                    if (handlerName !in setOf("onTap", "onLongPress", "onSubmit") && !(byDictation && c == "ask")) {
+                        fail("voice(...) controls the live Voice session, so it works only in onTap, onLongPress, onSubmit or ask in on said.final", call.pos)
+                    }
+                    if (c == "pickImage" && handlerName != "onTap") {
+                        fail("voice(\"pickImage\") opens Android's photo picker, so it works only in onTap", call.pos)
+                    }
+                    commands += "control the live Voice session, send prompts to its selected agent, and approve its actions"
+                    if (c == "pickImage") commands += "attach a photo you pick on Android to the Voice conversation"
+                    if (c == "login") commands += "open the selected agent's login terminal"
+                    if (c == "model") commands += "download, enable, disable or delete on-device voice recognition and reading models"
                 }
                 if (call.name == "sound") webFile(call.args[0], scope, "sound")
                 if (call.name == "pressKey") {

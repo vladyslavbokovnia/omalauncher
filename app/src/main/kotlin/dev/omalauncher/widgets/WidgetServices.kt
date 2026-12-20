@@ -24,6 +24,8 @@ import android.view.View
 import androidx.annotation.WorkerThread
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.ImageBitmap
 import dev.omalauncher.BuildConfig
@@ -38,6 +40,10 @@ import dev.omalauncher.R
 import dev.omalauncher.system.postNotification
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.Agent
+import dev.omalauncher.voice.VoiceSession
+import dev.omalauncher.voice.ModelFiles
+import dev.omalauncher.voice.ParakeetModel
+import dev.omalauncher.voice.SupertonicModel
 import dev.omalauncher.linux.LinuxState
 import dev.omalauncher.linux.agentInvocation
 import dev.omalauncher.linux.GuestShell
@@ -131,6 +137,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.launch
@@ -242,10 +250,14 @@ class WidgetServices(
             "drawer" -> drawer()
             "strip" -> strip()
             "modifiers" -> modifiers()
+            "voice" -> voiceValue()
             else -> throw WidgetError("unknown android source $name")
         }
 
     private val shared = HashMap<String, Flow<Value>?>()
+
+    private var voiceLanguages by mutableStateOf<List<String>>(emptyList())
+    private var voiceOptions by mutableStateOf<List<Value>>(emptyList())
 
     override fun androidUpdates(name: String): Flow<Value>? =
         shared.getOrPut(name) { updatesOf(name)?.shareIn(scope, SharingStarted.WhileSubscribed(0, 0), replay = 1) }
@@ -268,6 +280,7 @@ class WidgetServices(
             "calls" -> calls.updates()
             "sms" -> sms.updates()
             "airpods" -> airpods.updates()
+            "voice" -> snapshotFlow { voiceValue() }.onStart { runtime.voice.opened(); refreshVoiceOptions() }.onCompletion { runtime.voice.closed() }
             "apps" -> snapshotFlow { apps() }.flowOn(Dispatchers.Default)
             "agents" -> snapshotFlow { agents() }
             "recent" -> snapshotFlow { recent() }
@@ -288,6 +301,136 @@ class WidgetServices(
                 }.distinctUntilChanged()
             else -> null
         }
+
+    private fun voiceAgent(a: Agent): Value {
+        val key = "l:agent-${a.bin}"
+        return Obj(
+            mapOf(
+                "bin" to Str(a.bin),
+                "name" to Str(a.name),
+                "description" to Str(context.getString(a.description)),
+                "command" to Str(a.command),
+                "key" to Str(key),
+                "icon" to Str("icon:$key"),
+            ),
+        )
+    }
+
+    private fun refreshVoiceOptions(language: String? = runtime.voice.language) {
+        runtime.speaker.warmUp()
+        scope.launch {
+            var tries = 0
+            while (!runtime.speaker.ready && tries++ < 30) delay(100)
+            voiceLanguages = runtime.speaker.languages()
+            val chosen = language ?: runtime.speaker.locale.language
+            voiceOptions =
+                runtime.speaker.voices(chosen).map { voice ->
+                    Obj(
+                        mapOf(
+                            "name" to Str(voice.name),
+                            "language" to Str(voice.locale.language),
+                            "locale" to Str(voice.locale.toLanguageTag()),
+                            "online" to bool(voice.isNetworkConnectionRequired),
+                        ),
+                    )
+                }
+        }
+    }
+
+    private fun modelValue(files: ModelFiles, supports: Boolean, used: Boolean): Value =
+        Obj(
+            mapOf(
+                "downloaded" to bool(files.downloaded(context)),
+                "on" to bool(files.on(context)),
+                "used" to bool(used),
+                "supports" to bool(supports),
+                "downloading" to bool(files.downloading),
+                "checking" to bool(files.checking),
+                "done" to Num(files.done.toDouble()),
+                "size" to Num(files.size.toDouble()),
+                "changes" to Num(files.changes.toDouble()),
+                "error" to (files.error?.let(::Str) ?: Null),
+            ),
+        )
+
+    private fun voiceValue(): Value {
+        val session = runtime.voice
+        return Obj(
+            mapOf(
+                "available" to bool(session.canTalk),
+                "agent" to (session.agent?.let(::voiceAgent) ?: Null),
+                "installing" to (session.installing?.let(::voiceAgent) ?: Null),
+                "recognition" to modelValue(ParakeetModel.files, ParakeetModel.speaks(runtime.speaker.locale), ParakeetModel.used(context, runtime.speaker.locale)),
+                "reading" to modelValue(SupertonicModel.files, SupertonicModel.speaks(runtime.speaker.locale.language), SupertonicModel.used(context, runtime.speaker.locale.language)),
+                "supertonic" to bool(SupertonicModel.used(context, runtime.speaker.locale.language)),
+                "supertonicVoices" to Lst((0 until SupertonicModel.VOICES).map { sid ->
+                    Obj(mapOf(
+                        "name" to Str(SupertonicModel.voiceName(sid)),
+                        "label" to Str(if (sid < SupertonicModel.FEMALE) "female ${sid + 1}" else "male ${sid - SupertonicModel.FEMALE + 1}"),
+                    ))
+                }),
+                "agents" to Lst(session.voiceAgents.map(::voiceAgent)),
+                "catalog" to Lst(session.linked.map(::voiceAgent)),
+                "phase" to Str(session.phase.name.lowercase()),
+                "busy" to bool(session.busy),
+                "reply" to Str(session.reply),
+                "transcript" to Lst(
+                    session.transcript.map { entry ->
+                        val who = when (entry.who) {
+                            "you-image" -> "you"
+                            "image" -> "agent"
+                            else -> entry.who
+                        }
+                        val text = when (entry.who) {
+                            "you-image" -> "[image attached]"
+                            "image" -> "[image received]"
+                            else -> entry.text
+                        }
+                        Obj(mapOf("who" to Str(who), "text" to Str(text)))
+                    },
+                ),
+                "steps" to Lst(session.steps.map(::Str)),
+                "approvals" to Lst(
+                    session.approvals.map { approval ->
+                        Obj(
+                            mapOf(
+                                "id" to Str(approval.id),
+                                "label" to Str(approval.label),
+                                "said" to Str(approval.said),
+                                "detail" to Str(approval.detail),
+                                "key" to Str(approval.key),
+                                "choices" to (approval.choices?.let { Lst(it.map(::Str)) } ?: Null),
+                            ),
+                        )
+                    },
+                ),
+                "attachments" to Lst(
+                    session.attached.map { attachment ->
+                        when (attachment) {
+                            is VoiceSession.Attachment.Picture -> Obj(mapOf("kind" to Str("picture")))
+                            is VoiceSession.Attachment.Pasted -> Obj(mapOf("kind" to Str("text"), "text" to Str(attachment.text)))
+                        }
+                    },
+                ),
+                "attaching" to Num(session.attaching.toDouble()),
+                "notice" to (session.notice?.let(::Str) ?: Null),
+                "needsLogin" to bool(session.needsLogin),
+                "canResume" to bool(session.canResume),
+                "typing" to bool(session.typing),
+                "approveAll" to bool(session.approveAll),
+                "language" to (session.language?.let(::Str) ?: Null),
+                "voice" to (session.voice?.let(::Str) ?: Null),
+                "rate" to Num(session.rate.toDouble()),
+                "sendAfter" to Num(session.sendAfter.toDouble()),
+                "speaking" to bool(runtime.speaker.speaking),
+                "ttsReady" to bool(runtime.speaker.ready),
+                "ttsLocale" to Str(runtime.speaker.locale.toLanguageTag()),
+                "ttsProblem" to (runtime.speaker.problem?.let(::Str) ?: Null),
+                "languages" to Lst(voiceLanguages.map(::Str)),
+                "voices" to Lst(voiceOptions),
+            ),
+        )
+    }
 
     override fun androidImage(src: String) = media.art(src)
 
@@ -616,9 +759,90 @@ class WidgetServices(
         args: List<Value>,
         done: () -> Unit,
     ) {
-        if (args.firstOrNull() == Null) return
+        if (args.firstOrNull() == Null) {
+            done()
+            return
+        }
         val arg = args.firstOrNull()?.toString().orEmpty()
         if (name == "run") return run(arg) { done() }
+        if (name == "voice") {
+            val session = runtime.voice
+            val value = args.getOrNull(1) ?: Null
+            when (arg) {
+                "ask" -> {
+                    session.wake()
+                    session.ask(value.textOrNull().orEmpty())
+                }
+                "switch", "install" -> {
+                    session.wake()
+                    value.textOrNull()?.let { bin ->
+                        session.linked.firstOrNull { it.bin == bin }?.let { to ->
+                            if (to in session.voiceAgents) session.switchTo(to) else session.install(to)
+                        }
+                    }
+                }
+                "stop" -> session.stop()
+                "hush" -> session.hush()
+                "type" -> session.type(value.toString().toBoolean())
+                "allowAll" -> session.approveEverything(value.toString().toBoolean())
+                "approve" -> {
+                    value.textOrNull()?.let { id ->
+                        session.answer(id, args.getOrNull(2).toString().toBoolean(), always = args.getOrNull(3).toString().toBoolean())
+                    }
+                }
+                "reply" -> {
+                    value.textOrNull()?.let { id ->
+                        session.reply(id, args.getOrNull(2).textOrNull())
+                    }
+                }
+                "resume" -> {
+                    session.wake()
+                    session.resume()
+                }
+                "new" -> session.startOver()
+                "attachText" -> session.attachText(value.textOrNull().orEmpty())
+                "detach" -> value.toString().toIntOrNull()?.let { session.attached.getOrNull(it) }?.let(session::detach)
+                "pickImage" -> {
+                    val picked = PickActivity.picked()
+                    val intent =
+                        Intent(context, PickActivity::class.java)
+                            .putExtra(PickActivity.EXTRA_PHOTOS, PickActivity.PHOTO)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    if (runCatching { context.startActivity(intent) }.isSuccess) {
+                        scope.launch { picked.await().firstOrNull()?.let { uri -> session.attachPicture(uri) } }
+                    }
+                }
+                "settings" -> {
+                    val rate = (args.getOrNull(3) as? Num)?.v?.toFloat() ?: session.rate
+                    val language = args.getOrNull(1).textOrNull()
+                    session.useVoice(language, args.getOrNull(2).textOrNull(), rate)
+                    refreshVoiceOptions(session.language)
+                }
+                "sendAfter" -> (value as? Num)?.v?.toLong()?.let(session::useSendAfter)
+                "model" -> {
+                    val model = when (value.textOrNull()) {
+                        "recognition" -> ParakeetModel.files
+                        "reading" -> SupertonicModel.files
+                        else -> null
+                    }
+                    if (model != null) {
+                        when (args.getOrNull(2).textOrNull()) {
+                            "download" -> model.download(context)
+                            "cancel" -> model.cancel()
+                            "delete" -> model.delete(context)
+                            "enable" -> model.setOn(context, true)
+                            "disable" -> model.setOn(context, false)
+                        }
+                    }
+                }
+                "login" -> session.agent?.let { agent ->
+                    session.loggingIn()
+                    runtime.terminal(agent.command, agent.name, agent)
+                }
+            }
+            done()
+            return
+        }
         when (name) {
             "pressKey" -> return KeyNames.combo(arg)?.let { runtime.keyboard.flush(); runtime.keyboard.press(it) } ?: Unit
             "typeText" -> return runtime.keyboard.run { flush(); type(arg) }
