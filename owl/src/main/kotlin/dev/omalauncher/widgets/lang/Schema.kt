@@ -189,6 +189,10 @@ internal const val PANEL_OPACITY = "panel opacity"
 
 internal const val PANEL_KEYBOARD = "panel keyboard"
 
+internal const val PANEL_BAR = "panel bar"
+
+internal val PANEL_BAR_KEYS = setOf("background", "color", "muted", "accent", "border", "borderWidth", "bevel", "radius", "font", "fontSize")
+
 internal const val KEYBAR_FILE = "keybar \"…\" { }"
 
 internal const val STRIP_FILE = "strip \"…\" { }"
