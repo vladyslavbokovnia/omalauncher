@@ -5,26 +5,11 @@ import android.os.FileObserver
 import android.util.Log
 import androidx.annotation.AnyThread
 import dev.omalauncher.BuildConfig
-import dev.omalauncher.storage.PhoneFolders
-import dev.omalauncher.PickActivity
-import dev.omalauncher.R
-import dev.omalauncher.storage.mimeOf
 import dev.omalauncher.widgets.lang.Str
-import dev.omalauncher.widgets.runtime.battery
-import android.content.ActivityNotFoundException
-import android.content.ClipData
-import android.content.Intent
-import android.net.Uri
-import android.os.PowerManager
-import androidx.core.content.FileProvider
-import dev.omalauncher.system.postLinuxNotification
 import dev.omalauncher.upgrade.Managed
 import dev.omalauncher.upgrade.Policy
 import dev.omalauncher.upgrade.writeAtomically
-import dev.omalauncher.widgets.lang.Bool
-import dev.omalauncher.widgets.lang.Json
 import dev.omalauncher.widgets.lang.Lst
-import dev.omalauncher.widgets.lang.Null
 import dev.omalauncher.widgets.lang.Num
 import dev.omalauncher.widgets.lang.Obj
 import dev.omalauncher.widgets.lang.Value
@@ -38,13 +23,8 @@ import dev.omalauncher.widgets.runtime.StepCounter
 import dev.omalauncher.widgets.runtime.Surroundings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 
 private const val TAG = "phone"
@@ -77,10 +57,10 @@ class PhoneBridge(
     fun managed(): List<Managed> {
         val bin = File(proot.rootfs, "usr/local/bin")
         return listOf(
-            Managed.asset(context, SCRIPT, File(bin, COMMAND), Policy.Owned, executable = true),
+            Managed.asset(context, SCRIPT, File(bin, "omalauncher"), Policy.Owned, executable = true),
             // Agents told about `phone` in 0.20, and AGENTS.md files edited since, still call it that.
-            Managed.text(File(bin, OLD_COMMAND), Policy.Owned, executable = true) {
-                "#!/bin/sh\n# omalauncher: phone was the name of omalauncher until 0.20\nexec $COMMAND \"$@\"\n"
+            Managed.text(File(bin, "phone"), Policy.Owned, executable = true) {
+                "#!/bin/sh\n# omalauncher: phone was the name of omalauncher until 0.20\nexec omalauncher \"$@\"\n"
             },
         )
     }
@@ -132,103 +112,16 @@ class PhoneBridge(
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "phone ${args[0]} failed", e)
-                Answer.Error("${args[0]} failed: ${e.message}")
+                PhoneAnswer.Error("${args[0]} failed: ${e.message}")
             }
-        val text = reply.text
         withContext(Dispatchers.IO) {
-            if (File(inbox, "$id.ack").exists()) runCatching { writeAtomically(File(inbox, "$id.done"), (text + "\n").toByteArray()) }
+            if (File(inbox, "$id.ack").exists()) runCatching { writeAtomically(File(inbox, "$id.done"), (reply.text + "\n").toByteArray()) }
         }
     }
 
-    private suspend fun location(): Answer {
-        location.recheck()
-        val v = location.updates().settle(LOCATION_MS) { !it.flag("granted") || it.flag("available") }
-        return when {
-            v == null || !v.flag("granted") -> Answer.Denied(NOT_ALLOWED.format("location"))
-            !v.flag("available") -> Answer.Error("no location yet; is location on, and the launcher in front?")
-            else -> Answer.Ok(v.without("granted", "available"))
-        }
-    }
-
-    private suspend fun calendar(days: String?): Answer {
-        val n = if (days.isNullOrEmpty()) DAYS else days.toIntOrNull()?.takeIf { it in 1..MAX_DAYS } ?: return Answer.Usage("days: 1 to $MAX_DAYS")
-        val events = calendar.read(n, MAX_EVENTS) ?: return Answer.Denied(NOT_ALLOWED.format("calendar"))
-        return Answer.Ok(Lst(events))
-    }
-
-    private fun notify(
-        title: String,
-        text: String?,
-    ): Answer {
-        if (title.isBlank()) return Answer.Usage("notify: a title")
-        val posted = context.postLinuxNotification(title, text)
-        return if (posted) Answer.Ok(null) else Answer.Denied(NO_NOTIFICATIONS)
-    }
-
-    private suspend fun environment(): Answer {
-        val v = withTimeoutOrNull(ENVIRONMENT_MS) { surroundings().updates().first() } ?: return Answer.Error("the sensors didn't answer")
-        if ((v as Obj).fields.values.all { it == Null }) return Answer.Error("this phone has no air pressure, light, temperature or humidity sensor")
-        return Answer.Ok(v)
-    }
-
-    private fun steps(): Answer {
-        steps.recheck()
-        val v = steps.now() as Obj
-        return when {
-            v.fields["available"] != bool(true) -> Answer.Error("no step counter: this phone has none, or this is the launcher from Google Play")
-            v.fields["granted"] != bool(true) -> Answer.Denied(NOT_ALLOWED.format("physical activity"))
-            v.fields["since"] == Null -> Answer.Error("no steps counted yet; the launcher counts from when it was allowed")
-            else -> Answer.Ok(v.without("granted", "available"))
-        }
-    }
-
-    private fun battery(): Answer {
-        val saver = context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
-        val v = battery(context) as Obj
-        return Answer.Ok(Obj(v.fields + ("saver" to bool(saver))))
-    }
-
-    /** Only files Linux sees, through the launcher's FileProvider, which can't reach the launcher's own. */
-    private suspend fun share(paths: List<String>): Answer {
-        if (paths.isEmpty()) return Answer.Usage("share: one or more files")
-        val uris = ArrayList<Uri>()
-        val mimes = HashSet<String>()
-        for (path in paths) {
-            val file = withContext(Dispatchers.IO) { proot.guestFile(path)?.takeIf { it.isFile } }
-            val uri = file?.let { runCatching { FileProvider.getUriForFile(context, context.packageName + ".files", it) }.getOrNull() } ?: return Answer.Error("share: $path can't be handed to Android")
-            uris += uri
-            mimes += mimeOf(file.name) ?: "*/*"
-        }
-        val mime = mimes.singleOrNull() ?: mimes.map { it.substringBefore('/') }.toSet().singleOrNull()?.let { "$it/*" } ?: "*/*"
-        val send =
-            if (uris.size == 1) {
-                Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
-            } else {
-                Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
-            }.setType(mime)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                // The apps in the sheet read the uris through the clip, which the chooser passes on.
-                .apply { clipData = ClipData.newUri(context.contentResolver, "", uris[0]).also { c -> uris.drop(1).forEach { c.addItem(ClipData.Item(it)) } } }
-        return try {
-            context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
-            Answer.Ok(null)
-        } catch (e: ActivityNotFoundException) {
-            Answer.Error("share: no app to share with")
-        }
-    }
-
-    private fun folders(): Answer = Answer.Ok(Lst(folders.folders().map { Obj(mapOf("name" to Str(it.name))) }))
-
-    private fun ls(path: String): Answer {
-        if (path.isEmpty()) return folders()
-        val doc = folders.find(path) ?: return noSuch(path)
-        val docs = if (doc.isDir) folders.list(doc) else listOf(doc)
-        return Answer.Ok(
-            Lst(
-                docs.map {
-                    Obj(mapOf("name" to Str(it.name), "dir" to bool(it.isDir), "size" to Num(it.size.toDouble()), "modified" to Num((it.modified / 1000).toDouble())))
-                },
-            ),
+    private fun version() =
+        PhoneAnswer.Ok(
+            Obj(mapOf("version" to Str(BuildConfig.VERSION_NAME), "versionCode" to Num(BuildConfig.VERSION_CODE.toDouble()), "commands" to Lst((commands.keys - unlisted + VERSION).map(::Str)))),
         )
     }
 

@@ -46,11 +46,7 @@ class LauncherUpdates(
     internal var forkRelease by mutableStateOf<Release?>(null)
         private set
 
-    var available by mutableStateOf(false)
-        private set
-
-    var checking by mutableStateOf(false)
-        private set
+    val checking get() = release.checking
 
     var failed by mutableStateOf(false)
         private set
