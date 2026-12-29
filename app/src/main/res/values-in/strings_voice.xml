@@ -14,7 +14,7 @@
     <string name="voice_no_speech">Suara perlu pengenalan ucapan, dan ponsel ini tidak punya. Instal satu, seperti Pengenalan &amp; Sintesis Ucapan dari Google, lalu pilih di setelan input suara Android. Atau ketik saja.</string>
     <string name="voice_input_settings">input suara</string>
     <string name="voice_type">ketik</string>
-    <string name="voice_no_agent">Suara bicara dengan agen coding di Linux. Instal salah satunya untuk bicara.</string>
+    <string name="voice_no_agent">Di Suara, kamu bicara dengan agen coding di Linux. Instal salah satunya untuk mulai.</string>
     <string name="voice_agents">agen</string>
     <string name="voice_log_in">login</string>
     <string name="voice_thinking">berpikir</string>
@@ -135,4 +135,6 @@
     <string name="voice_assistant_on">tahan tombol daya atau geser dari sudut bawah untuk bicara di atas aplikasi apa pun</string>
     <string name="voice_assistant_off">pilih %1$s sebagai aplikasi asisten digital. lalu tahan tombol daya atau geser dari sudut bawah untuk bicara di atas aplikasi apa pun</string>
     <string name="voice_assistant_texts">android juga memberi asistennya akses ke SMS dan riwayat panggilanmu. widget tetap tidak bisa memakainya sampai kamu mengizinkan</string>
+    <string name="voice_no_tts">tidak ada text-to-speech di ponsel ini: jawaban tidak dibacakan</string>
+    <string name="voice_cant_read_aloud">jawabannya tidak bisa dibacakan; apa suara untuk bahasanya sudah terinstal?</string>
 </resources>

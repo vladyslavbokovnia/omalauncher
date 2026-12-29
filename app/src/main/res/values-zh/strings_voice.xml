@@ -59,7 +59,7 @@
     <string name="voice_say_failed">抱歉，没成功。</string>
     <string name="voice_the_agent">智能体</string>
     <string name="voice_note_allow_all">允许 %1$s 请求的一切</string>
-    <string name="voice_note_ask_again">每次操作前重新询问</string>
+    <string name="voice_note_ask_again">恢复为每次操作前先询问</string>
     <string name="voice_note_task_stopped">上一个任务被中断了；说“继续”即可接着做</string>
     <string name="voice_note_cant_continue">无法继续上一次对话；这是一个新对话</string>
     <string name="voice_cant_start">无法启动 %1$s：%2$s</string>
@@ -135,4 +135,6 @@
     <string name="voice_assistant_on">按住电源键或从屏幕底角向内滑动，即可在任何应用中对话</string>
     <string name="voice_assistant_off">将 %1$s 选为数字助理应用，然后按住电源键或从屏幕底角向内滑动，即可在任何应用中对话</string>
     <string name="voice_assistant_texts">android 还会让助理访问你的短信和通话记录。在你允许之前，小组件仍然无法使用它们</string>
+    <string name="voice_no_tts">这部手机没有文字转语音功能：不会朗读回复</string>
+    <string name="voice_cant_read_aloud">无法朗读回复；是否已安装对应语言的语音？</string>
 </resources>

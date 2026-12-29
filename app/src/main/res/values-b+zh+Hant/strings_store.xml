@@ -59,7 +59,7 @@
 
     <string name="store_needs_newer_detail">需要新版啟動器（owl %1$d）；更新啟動器後即可安裝</string>
     <string name="store_ai_rating">AI 評分</string>
-    <string name="store_ai_rating_how">這不是使用者評價。下面每個 AI 模型都多次將它與商店中的其他項目並排比較，每次選出哪個看起來更精緻、你更願意繼續使用哪個。整個商店的排名由這些選擇得出，星級是各模型評分的平均值。</string>
+    <string name="store_ai_rating_how">這不是使用者評價。下面每個 AI 模型都多次將它與商店中的其他項目並排比較，每次選出哪個看起來更精緻、自己更願意繼續使用哪個。整個商店的排名由這些選擇得出，星級是各模型評分的平均值。</string>
     <string name="store_ai_rating_close">關閉</string>
     <string name="store_ai_rating_by">評分模型</string>
     <string name="store_rating_claude">Claude</string>
@@ -211,4 +211,13 @@
     <string name="store_panel_will_open">透過%1$s開啟</string>
     <string name="store_wallpaper_needs_android_13">在這支手機上可能只會顯示單一顏色：以著色器繪製的桌布需要 Android 13</string>
     <string name="store_chip_themes">主題</string>
+    <string name="store_shared_not_link">不是小工具連結</string>
+    <string name="store_shared_damaged">連結已損壞</string>
+    <string name="store_shared_cut_short">連結不完整</string>
+    <string name="store_shared_too_big">小工具超過 %1$d KB</string>
+    <string name="store_shared_not_text">小工具不是文字</string>
+    <string name="store_share_host_status">%1$s 回應了 %2$d</string>
+    <string name="store_share_host_unexpected">%1$s 傳回了意外的內容</string>
+    <string name="store_share_host_unreachable">無法連線到 %1$s</string>
+    <string name="store_share_host_gone">已過期或已從 %1$s 刪除</string>
 </resources>

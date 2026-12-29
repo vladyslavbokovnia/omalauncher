@@ -194,8 +194,8 @@
     <string name="store_theme_use">usar</string>
     <string name="store_theme_github">GitHub</string>
     <string name="store_theme_install_message">De %1$s. O Linux recebe as cores e os papéis de parede, não os scripts nem as configurações de terminal.</string>
-    <string name="store_theme_install_message_replaces">De %1$s. O Linux recebe as cores e os papéis de parede, não os scripts nem as configurações de terminal.\n\nEle substitui o seu %2$s.</string>
-    <string name="store_theme_install_message_over">De %1$s. O Linux recebe as cores e os papéis de parede, não os scripts nem as configurações de terminal.\n\nEle fica por cima do %2$s do Omarchy; se você o remover, o original volta.</string>
+    <string name="store_theme_install_message_replaces">De %1$s. O Linux recebe as cores e os papéis de parede, não os scripts nem as configurações de terminal.\n\nO tema substitui o seu %2$s.</string>
+    <string name="store_theme_install_message_over">De %1$s. O Linux recebe as cores e os papéis de parede, não os scripts nem as configurações de terminal.\n\nO tema fica por cima do %2$s do Omarchy; se você o remover, o original volta.</string>
     <string name="store_theme_installing">instalando %1$s… %2$d MB</string>
     <string name="store_theme_catalog_failed">não foi possível carregar themes.omarchy.org: %1$s</string>
     <string name="store_theme_page_changed">a página mudou e não pode ser lida</string>
@@ -225,4 +225,13 @@
     <string name="store_panel_will_open">abre com: %1$s</string>
     <string name="store_wallpaper_needs_android_13">aqui pode aparecer só uma cor lisa: papéis de parede desenhados com shader precisam do Android 13</string>
     <string name="store_chip_themes">temas</string>
+    <string name="store_shared_not_link">não é um link de widget</string>
+    <string name="store_shared_damaged">o link está danificado</string>
+    <string name="store_shared_cut_short">o link está cortado</string>
+    <string name="store_shared_too_big">o widget passa de %1$d KB</string>
+    <string name="store_shared_not_text">o widget não é texto</string>
+    <string name="store_share_host_status">%1$s respondeu %2$d</string>
+    <string name="store_share_host_unexpected">%1$s enviou algo inesperado</string>
+    <string name="store_share_host_unreachable">não é possível acessar %1$s</string>
+    <string name="store_share_host_gone">expirou ou foi excluído de %1$s</string>
 </resources>

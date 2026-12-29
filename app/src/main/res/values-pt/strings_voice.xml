@@ -61,7 +61,7 @@
     <string name="voice_say_failed">Desculpe, não deu certo.</string>
     <string name="voice_the_agent">o agente</string>
     <string name="voice_note_allow_all">permitindo tudo o que %1$s pedir</string>
-    <string name="voice_note_ask_again">perguntando de novo antes de cada ação</string>
+    <string name="voice_note_ask_again">voltando a perguntar antes de cada ação</string>
     <string name="voice_note_task_stopped">a última tarefa foi interrompida; diga \"continue\" para retomá-la</string>
     <string name="voice_note_cant_continue">não foi possível continuar a última conversa; esta é uma nova</string>
     <string name="voice_cant_start">não foi possível iniciar %1$s: %2$s</string>
@@ -137,4 +137,6 @@
     <string name="voice_assistant_on">segure o botão liga/desliga ou deslize de um canto inferior para falar de dentro de qualquer app</string>
     <string name="voice_assistant_off">escolha %1$s como app assistente digital. depois segure o botão liga/desliga ou deslize de um canto inferior para falar de dentro de qualquer app</string>
     <string name="voice_assistant_texts">o android também dá ao assistente acesso aos seus SMS e ao histórico de chamadas. os widgets só podem usá-los quando você permitir</string>
+    <string name="voice_no_tts">este telefone não tem conversão de texto em voz: as respostas não são lidas em voz alta</string>
+    <string name="voice_cant_read_aloud">não foi possível ler a resposta em voz alta; há uma voz instalada para o idioma dela?</string>
 </resources>

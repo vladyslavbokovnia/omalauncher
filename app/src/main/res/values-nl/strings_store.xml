@@ -52,7 +52,7 @@
     <string name="store_badge_new">nieuw</string>
     <string name="store_needs_newer_detail">nieuwere launcher nodig (owl %1$d); update de launcher om dit te installeren</string>
     <string name="store_ai_rating">AI-beoordeling</string>
-    <string name="store_ai_rating_how">Geen recensies van mensen. Elk AI-model hieronder kreeg dit item vele keren naast andere uit de winkel te zien, en moest telkens kiezen welke er verzorgder uitziet en welke je liever blijft gebruiken. Die keuzes rangschikken de hele winkel, en de sterren zijn het gemiddelde van hun beoordelingen.</string>
+    <string name="store_ai_rating_how">Geen recensies van mensen. Elk AI-model hieronder kreeg dit item vele keren naast andere uit de winkel te zien, en moest telkens kiezen welke er verzorgder uitziet en welke het liever zou blijven gebruiken. Die keuzes rangschikken de hele winkel, en de sterren zijn het gemiddelde van hun beoordelingen.</string>
     <string name="store_ai_rating_close">sluiten</string>
     <string name="store_ai_rating_by">gerangschikt door</string>
     <string name="store_rating_claude">Claude</string>
@@ -202,4 +202,13 @@
     <string name="store_panel_will_open">opent met %1$s</string>
     <string name="store_wallpaper_needs_android_13">toont hier misschien maar één effen kleur: achtergronden die met een shader worden getekend, hebben Android 13 nodig</string>
     <string name="store_chip_themes">thema\'s</string>
+    <string name="store_shared_not_link">het is geen widgetlink</string>
+    <string name="store_shared_damaged">de link is beschadigd</string>
+    <string name="store_shared_cut_short">de link is niet compleet</string>
+    <string name="store_shared_too_big">de widget is groter dan %1$d KB</string>
+    <string name="store_shared_not_text">de widget is geen tekst</string>
+    <string name="store_share_host_status">%1$s antwoordde %2$d</string>
+    <string name="store_share_host_unexpected">%1$s stuurde iets onverwachts</string>
+    <string name="store_share_host_unreachable">kan %1$s niet bereiken</string>
+    <string name="store_share_host_gone">hij is verlopen of verwijderd van %1$s</string>
 </resources>
