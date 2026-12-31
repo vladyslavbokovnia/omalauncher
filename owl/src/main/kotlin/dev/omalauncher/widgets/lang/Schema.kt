@@ -161,6 +161,8 @@ internal const val SHADER_ARRAY = "an array uniform"
 
 internal const val EVERY_FRAME = "every frame"
 
+internal const val NUMBER_PATH = "list.0.1"
+
 internal const val STRINGS_DECL = "strings { }"
 
 internal const val ANIMATE_OFFSET = "animate offset"
